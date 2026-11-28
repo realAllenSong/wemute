@@ -449,6 +449,16 @@ _NAMED: tuple[Action, ...] = (
         keywords=("人声", "伴奏", "消音", "卡拉ok", "vocals", "karaoke", "instrumental", "stems", "ai"),
         requires=OperationKind.SEPARATE_VOCALS,
     ),
+    Action(
+        "denoise_voice", "av", ("人声降噪", "Denoise voice"), "audio-lines", "audio",
+        palette_title=("去掉录音里的噪音，留下清楚的人声", "Remove noise from recordings, keep the voice clear"),
+        category=("音频 · AI", "Audio · AI"),
+        choices=_ai(MediaKind.AUDIO, "Denoise Voice"),
+        hint=("拖入录音就会去掉背景噪音", "drop recordings to remove background noise"),
+        keywords=("降噪", "去噪", "噪音", "人声增强", "录音", "口播", "播客", "denoise", "noise reduction",
+                  "noise removal", "clean audio", "voice", "podcast", "ai"),
+        requires=OperationKind.DENOISE_VOICE,
+    ),
     *(
         Action(
             f"subtitles_{fmt.lower()}", "av", (zh, en), "captions", "video", group="subtitles",

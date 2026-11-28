@@ -128,6 +128,12 @@ THIRD_PARTY_COMPONENTS: tuple[dict[str, str], ...] = (
         "url": "https://github.com/facebookresearch/demucs/blob/main/LICENSE",
     },
     {
+        "name": "ClearerVoice-Studio MossFormer2_SE_48K optional model",
+        "version": "2024-11 (ONNX export)",
+        "license": "Apache-2.0",
+        "url": "https://github.com/modelscope/ClearerVoice-Studio/blob/main/LICENSE",
+    },
+    {
         "name": "PyMuPDF (MuPDF)",
         "version": "1.28.2",
         "license": "AGPL-3.0-only",

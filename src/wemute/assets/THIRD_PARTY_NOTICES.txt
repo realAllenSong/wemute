@@ -66,6 +66,12 @@ Source and license information: https://github.com/facebookresearch/demucs/blob/
 The separately downloaded model package includes its license, source URL,
 conversion provenance, and verified outer and inner SHA-256 digests.
 
+Optional model package: ClearerVoice-Studio MossFormer2_SE_48K (ONNX export)
+License: Apache-2.0
+Source and license information: https://github.com/modelscope/ClearerVoice-Studio/blob/main/LICENSE
+Model weights by Alibaba Speech Lab (alibabasglab/MossFormer2_SE_48K), exported to ONNX for
+Wemute; its pre- and post-processing are re-implemented in wemute/engines/voice_denoise.py.
+
 File conversion libraries
 -------------------------
 

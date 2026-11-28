@@ -81,11 +81,12 @@ class AIEngineAdapter:
                 suffix=" Instrumental",
             )
         else:
+            suffix = " Denoised" if job.operation == OperationKind.DENOISE_VOICE else f" {job.operation.value}"
             final = unique_output_path(
                 source,
                 destination,
                 definition.output_extension,
-                suffix=f" {job.operation.value}",
+                suffix=suffix,
             )
             instrumental_final = None
         temporary = final.with_name(f".{final.stem}.wemute-{job.id[:8]}{final.suffix}")

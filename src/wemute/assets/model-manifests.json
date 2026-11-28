@@ -98,6 +98,26 @@
         "demucs-license.txt",
         "NOTICE.txt"
       ]
+    },
+    {
+      "id": "mossformer2-se-48k",
+      "name": "Voice Denoise",
+      "version": "2024-11-onnx-dyn1",
+      "capability": "denoise-voice",
+      "filename": "mossformer2_se_48k.onnx",
+      "download_url": "https://huggingface.co/realAllenSong/MossFormer2_SE_48K-ONNX/resolve/main/mossformer2_se_48k.onnx",
+      "sha256": "e4d75c70c06e1f51685355465182460c0dfdcb42abccd13085ea4dc2897930bd",
+      "size_bytes": 276918638,
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/modelscope/ClearerVoice-Studio/blob/main/LICENSE",
+      "backend": "onnxruntime-mossformer2-se",
+      "platforms": [
+        "macos-arm64",
+        "windows-x64",
+        "linux-x64"
+      ],
+      "minimum_memory_gb": 8,
+      "description": "Removes background noise from speech recordings and keeps the voice clear (ClearerVoice MossFormer2, 48 kHz). Nothing is uploaded."
     }
   ]
 }

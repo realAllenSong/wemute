@@ -212,7 +212,8 @@ def _input_size(session: ort.InferenceSession) -> tuple[int, int]:
 
 
 # LaMa compiles to Core ML for 12–25 s yet runs no faster than on the CPU.
-_CPU_ONLY_BACKENDS = {"onnxruntime-lama"}
+# MossFormer2 takes any length; CoreML here needs static shapes, so it runs on the CPU (0.19 s per audio second).
+_CPU_ONLY_BACKENDS = {"onnxruntime-lama", "onnxruntime-mossformer2-se"}
 
 
 def _providers(model: Path, backend: str = "") -> list[object]:
@@ -922,6 +923,59 @@ def separate_vocals(
     reporter.progress(1.0)
 
 
+# ── denoise voice: MossFormer2_SE_48K on onnxruntime ─────────────────────
+
+
+def denoise_voice(
+    source: Path,
+    destination: Path,
+    model: Path,
+    backend: str,
+    sessions: InferenceSessionCache,
+    progress: ProgressCallback | Reporter = _progress,
+) -> None:
+    """Remove background noise and keep the voice: 48 kHz in, 48 kHz 16-bit WAV out.
+
+    Each channel is cleaned on its own (a mono file stays mono); a stereo file whose two
+    channels are the same is cleaned once and copied, which halves the work for the common
+    mono-in-stereo recording."""
+    import mlx_audio_io as mac
+
+    from wemute.engines import voice_denoise
+
+    reporter = Reporter.wrap(progress)
+    if not model.is_file():
+        raise FileNotFoundError("The voice denoise package is incomplete. Reinstall it.")
+    reporter.progress(0.02)
+    session = _prepare_session(reporter, sessions, model, backend, 0.02, 0.1)
+    audio, rate = mac.load(str(source), sr=voice_denoise.SR, dtype="float32")
+    audio = np.asarray(audio, dtype=np.float32)
+    if audio.ndim == 1:
+        audio = audio[:, None]
+    audio = audio[:, :2]
+    if audio.size == 0:
+        raise WorkerError("empty_audio", "The file has no audio.", "这个文件没有声音。")
+    same = audio.shape[1] == 2 and np.allclose(audio[:, 0], audio[:, 1], atol=1e-4)
+    channels = [0] if audio.shape[1] == 1 or same else [0, 1]
+    reporter.stage("process")
+    out = np.empty_like(audio)
+    share = 0.85 / len(channels)
+    for k, ch in enumerate(channels):
+        start = 0.1 + k * share
+        cleaned = voice_denoise.enhance(
+            session, audio[:, ch], on_progress=lambda f, s=start: reporter.progress(s + f * share)
+        )
+        out[:, ch] = cleaned
+        reporter.progress(start + share)
+    if same:
+        out[:, 1] = out[:, 0]
+    reporter.stage("save")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    channels_out = out[:, :1] if audio.shape[1] == 1 else out
+    _save_audio_stem(np.ascontiguousarray(channels_out.T), destination, int(rate))
+    reporter.progress(1.0)
+
+
 # ── dispatch and protocol ────────────────────────────────────────────────
 
 
@@ -954,6 +1008,9 @@ def run(
         return
     if operation == "separate-vocals" and backend == "mlx-htdemucs":
         separate_vocals(source, destination, model, options, sessions, progress)
+        return
+    if operation == "denoise-voice" and backend == "onnxruntime-mossformer2-se":
+        denoise_voice(source, destination, model, backend, sessions, progress)
         return
     raise ValueError(f"Unsupported AI worker operation/backend: {operation}/{backend}")
 

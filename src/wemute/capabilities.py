@@ -62,6 +62,14 @@ ACTIONS: dict[OperationKind, ActionDefinition] = {
         ("mlx-audio-separator",),
         "WAV",
     ),
+    OperationKind.DENOISE_VOICE: ActionDefinition(
+        OperationKind.DENOISE_VOICE,
+        "Denoise Voice",
+        MediaKind.AUDIO,
+        ".wav",
+        ("mossformer2-se-48k",),
+        "WAV",
+    ),
 }
 
 ACTION_CHOICES: tuple[ActionDefinition, ...] = (
@@ -104,6 +112,7 @@ ACTION_CHOICES: tuple[ActionDefinition, ...] = (
     ),
     ACTIONS[OperationKind.ERASE_OBJECT],
     ACTIONS[OperationKind.SEPARATE_VOCALS],
+    ACTIONS[OperationKind.DENOISE_VOICE],
 )
 
 ACTION_BY_LABEL = {definition.label: definition for definition in ACTION_CHOICES}

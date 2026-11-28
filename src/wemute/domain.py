@@ -39,6 +39,7 @@ class OperationKind(StrEnum):
     UPSCALE = "upscale"
     ERASE_OBJECT = "erase-object"
     SEPARATE_VOCALS = "separate-vocals"
+    DENOISE_VOICE = "denoise-voice"
 
 
 @dataclass(slots=True)
