@@ -105,7 +105,11 @@
       "version": "2024-11-onnx-dyn1",
       "capability": "denoise-voice",
       "filename": "mossformer2_se_48k.onnx",
-      "download_url": "https://huggingface.co/realAllenSong/MossFormer2_SE_48K-ONNX/resolve/main/mossformer2_se_48k.onnx",
+      "download_url": "https://github.com/realAllenSong/wemute-models/releases/download/model-packages-v1/mossformer2_se_48k.onnx",
+      "mirrors": [
+        "https://huggingface.co/Oulasong/MossFormer2_SE_48K-ONNX/resolve/a8a871f4c2f447efd5723134a0d878b1da9f9e95/mossformer2_se_48k.onnx",
+        "https://hf-mirror.com/Oulasong/MossFormer2_SE_48K-ONNX/resolve/a8a871f4c2f447efd5723134a0d878b1da9f9e95/mossformer2_se_48k.onnx"
+      ],
       "sha256": "e4d75c70c06e1f51685355465182460c0dfdcb42abccd13085ea4dc2897930bd",
       "size_bytes": 276918638,
       "license": "Apache-2.0",
