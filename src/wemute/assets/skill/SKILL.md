@@ -66,7 +66,7 @@ Useful tool ids:
 - **OCR and scans:** `ocr_pdf` (searchable PDF), `ocr_text`, `scan_pdf`
   (a phone photo of a page becomes a flat scan).
 - **Audio and video:** `subtitles_srt`, `subtitles_md` (speaker labels),
-  `video_gif`, `separate_vocals`, `read_aloud`.
+  `video_gif`, `separate_vocals`, `denoise_voice`, `read_aloud`.
 
 Always run `wemute actions` for the exact id.
 
@@ -86,7 +86,7 @@ Always run `wemute actions` for the exact id.
     ThunderTalk app;
   - `no_speech`, `no_model`, `failed`.
 - `wemute models list` and `wemute models install ID` manage the optional AI
-  models (erase, upscale, vocal separation).
+  models (erase, upscale, vocal separation, voice denoise).
 - `wemute doctor` checks what works on this Mac. Run it first when something
   won't download.
 - stdout is clean: library logs go to stderr.

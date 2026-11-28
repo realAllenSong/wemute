@@ -2,6 +2,12 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.8.0
+
+- **人声降噪**：新的 AI 工具，去掉录音里的背景噪音，保留清楚的人声。拖入录音，旁边会多出一个清理过的 48 kHz WAV（文件名以 Denoised 结尾）。使用 ClearerVoice-Studio 的 MossFormer2 模型（阿里语音实验室，Apache-2.0），在 CPU 上运行，处理 1 秒音频约 0.2 秒；模型 277 MB，第一次使用时下载。命令行和 MCP 服务里的工具名是 `denoise_voice`。
+- 在 11 段真实带噪录音上（人声嘈杂、吸尘器、键盘、雨声、风声、洗衣机，0 dB 和 10 dB 两档），得分与 ClearerVoice 官方代码相同（DNSMOS 3.00、PESQ 2.40、STOI 0.875；原始带噪录音为 1.89 / 1.34 / 0.812），明显好于 DeepFilterNet 3（2.81 / 1.84 / 0.755）。
+- Wemute 运行这个模型不需要 PyTorch：我们把它导出成支持任意长度的 ONNX，并重写了特征提取和合成步骤。顺带修复了原版代码在部分长音频上最后半秒变成静音的问题。
+
 ## v0.7.6
 
 - **设置 › 关于**、[NOTICE](NOTICE) 和[贡献者许可协议](CLA.md)中的版权方改为法定姓名。

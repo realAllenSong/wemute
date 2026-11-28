@@ -2,6 +2,22 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.8.0
+
+- **Denoise voice.** A new AI tool removes background noise from speech recordings
+  and keeps the voice clear: drop a recording, get a cleaned 48 kHz WAV
+  ("… Denoised.wav") beside it. It runs ClearerVoice-Studio's MossFormer2 model (Alibaba Speech Lab,
+  Apache-2.0) on the CPU at about 0.2 s per second of audio; the 277 MB model is
+  downloaded the first time you use it. Also available as `denoise_voice` in the
+  command line and the MCP server.
+- On 11 real noisy recordings (babble, vacuum cleaner, keyboard, rain, wind and a
+  washing machine, at 0 and 10 dB) it scored the same as ClearerVoice's own code
+  (DNSMOS 3.00, PESQ 2.40, STOI 0.875; the noisy input scored 1.89 / 1.34 /
+  0.812), and clearly ahead of DeepFilterNet 3 (2.81 / 1.84 / 0.755).
+- Wemute runs the model without PyTorch: we exported it to ONNX for any length and
+  rewrote its feature and synthesis steps. The export also fixes the upstream
+  code leaving the last half second of some long files silent.
+
 ## v0.7.6
 
 - **Settings › About**, [NOTICE](NOTICE) and the [CLA](CLA.md) state the

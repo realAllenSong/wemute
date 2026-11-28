@@ -44,8 +44,11 @@ The interface is "Ice": soft glass on a pale background, one cobalt accent,
 and light and dark modes. There are no settings to learn before your first
 conversion.
 
-## What's new in v0.7
+## What's new in v0.8
 
+- **Denoise voice (v0.8.0).** Drop a speech recording and get it back without the
+  background noise (ClearerVoice MossFormer2, on the CPU). It scored the same as
+  ClearerVoice's own code on 11 real noisy recordings.
 - **Wemute for AI agents (v0.7.4).** `wemute mcp` is an MCP server, so Claude Code,
   Codex, Cursor, Claude Desktop and other agents can read and convert files
   with Wemute. **Settings › Integrations** also installs a `wemute` skill
@@ -113,6 +116,9 @@ These are downloaded only when you first use them:
   watermarks and small objects. A person in front of a busy background may
   smear.
 - **Separate vocals** from music (Demucs on MLX).
+- **Denoise voice:** removes background noise from speech recordings and keeps
+  the voice clear (ClearerVoice MossFormer2, 48 kHz, on the CPU, about 0.2 s per
+  second of audio).
 
 ### Subtitles and read-aloud, with ThunderTalk
 
@@ -244,7 +250,7 @@ It builds on these projects, which keep their own licenses:
 - Apple's Vision and Core Image frameworks;
 - FFmpeg, LibreOffice, Calibre and Pandoc;
 - PyMuPDF and pdfium;
-- LaMa, Real-ESRGAN and Demucs;
+- LaMa, Real-ESRGAN, Demucs and ClearerVoice;
 - Qt for Python;
 - Sparkle.
 
