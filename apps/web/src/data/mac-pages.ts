@@ -84,14 +84,14 @@ export const MAC_PAGES: MacPage[] = [
       rows: [
         { label: text("Images", "图片"), cells: [text("HEIC, RAW, JPG, PNG, WebP, AVIF, TIFF, GIF", "HEIC、RAW、JPG、PNG、WebP、AVIF、TIFF、GIF"), text("any of those, one PDF, a ZIP", "以上任意格式、合成一个 PDF、打包 ZIP")] },
         { label: text("Video", "视频"), cells: [text("MOV, MP4, MKV, WebM, AVI", "MOV、MP4、MKV、WebM、AVI"), text("H.264 or H.265 (hardware encoded), ProRes, WebM, GIF, subtitles", "H.264 或 H.265（硬件编码）、ProRes、WebM、GIF、字幕")] },
-        { label: text("Audio", "音频"), cells: [text("WAV, MP3, M4A, FLAC, AIFF, OGG", "WAV、MP3、M4A、FLAC、AIFF、OGG"), text("any of those, a transcript", "以上任意格式、文字稿")] },
+        { label: text("Audio", "音频"), cells: [text("WAV, MP3, M4A, FLAC, AIFF, OGG", "WAV、MP3、M4A、FLAC、AIFF、OGG"), text("any of those, a transcript, a recording with the background noise removed", "以上任意格式、文字稿、去掉背景噪音的录音")] },
         { label: text("Documents", "文档"), cells: [text("Word, Excel, PowerPoint, Pages, Numbers, Keynote", "Word、Excel、PowerPoint、Pages、Numbers、Keynote"), text("PDF, DOCX, XLSX, PPTX, CSV, one PNG per slide", "PDF、DOCX、XLSX、PPTX、CSV、每页幻灯片一张 PNG")] },
         { label: text("PDF", "PDF"), cells: [text("PDF, scanned PDF", "PDF、扫描版 PDF"), text("Word, page images, text, a smaller PDF, a searchable PDF", "Word、逐页图片、文字、更小的 PDF、可搜索的 PDF")] },
         { label: text("E-books", "电子书"), cells: [text("EPUB, MOBI, AZW3", "EPUB、MOBI、AZW3"), text("EPUB, MOBI, AZW3, PDF", "EPUB、MOBI、AZW3、PDF")] },
       ],
       note: text(
-        "Fonts, SVG, archives, Markdown, HTML and JSON are covered too. Subtitles and read-aloud need ThunderTalk, a free companion app.",
-        "字体、SVG、压缩包、Markdown、HTML、JSON 也都支持。生成字幕和朗读需要另装免费的 ThunderTalk。",
+        "Fonts, SVG, archives, Markdown, HTML and JSON are covered too. Denoise voice removes background noise from a speech recording and keeps the voice clear (on the CPU, about 0.2 s per second of audio). Subtitles and read-aloud need ThunderTalk, a free companion app.",
+        "字体、SVG、压缩包、Markdown、HTML、JSON 也都支持。人声降噪去掉录音里的背景噪音，保留清楚的人声（在 CPU 上运行，处理 1 秒音频约 0.2 秒）。生成字幕和朗读需要另装免费的 ThunderTalk。",
       ),
     },
     elseTitle: text("When this website is enough", "什么时候用网页版就够了"),
