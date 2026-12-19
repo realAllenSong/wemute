@@ -19,7 +19,7 @@ const strings = ui(locale);
   <h2 id="mac-title"><Icon name="laptop" size={18} /> {strings.macTitle}</h2>
   <p>{strings.macBody}</p>
   <div class="mac__actions">
-    <a class="mac__cta" href={MAC_DOWNLOAD_URL} data-mac-download>
+    <a class="mac__cta" href={MAC_DOWNLOAD_URL} data-mac-download data-dl>
       <Icon name="download" size={15} /> {strings.macCta}
     </a>
     {more && <a class="mac__notes" href={localePath(locale, "mac")}>{strings.macMore}</a>}
@@ -30,6 +30,18 @@ const strings = ui(locale);
 </section>
 
 <script>
+  // Download buttons: the mirror's latest DMG; GitHub stays if the mirror can't be reached.
+  fetch("https://dl.entropinia.com/wemute/latest.json", { cache: "no-store" })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((j) => {
+      if (!j || !j.assets) return;
+      const name = Object.keys(j.assets).find((k) => /^Wemute\.dmg$/.test(k));
+      const url = name ? j.assets[name].url : null;
+      if (typeof url !== "string" || url.indexOf("https://dl.entropinia.com/") !== 0) return;
+      document.querySelectorAll<HTMLAnchorElement>("a[data-dl]").forEach((a) => { a.href = url; });
+    })
+    .catch(() => {});
+
   // GitHub serves the DMG as an attachment, so the page stays put; say what happens next.
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-mac-download]")) {
     link.addEventListener("click", () => {
