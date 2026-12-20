@@ -2,6 +2,32 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.0
+
+- **Make smaller.** Every kind of file now has a Make smaller section: "smallest
+  with no visible loss", sizes from 200 KB to 25 MB, or a size of your own. In
+  the command line it is `--max-size 2MB`, in the MCP server `max_size`.
+- Lossless first, then the smallest copy that still looks or sounds the same.
+  No copy is ever larger than the original. When a size can't be reached, the
+  card says so in red and gives the smallest usable size.
+- Photos: quality and size are searched and each try is measured against the
+  original. Video: several picture sizes are tried on short samples at the real
+  bitrate, and the best-looking one is kept. PDF and Office files: only the
+  pictures shrink; text and drawings stay as they are. Other files go into a ZIP.
+- Everything it makes opens on any device. JPEG, PNG, WebP, GIF, MP3, AAC, FLAC,
+  WAV, H.264 MP4, PDF and Office files keep their format. HEIC, AVIF and TIFF
+  become JPEG (PNG when there is transparency), with the date, location and
+  orientation kept. HEVC, AV1, VP9 and HDR video become H.264 MP4 in standard
+  range. Opus, WMA and AMR become AAC.
+- On my test files: a 1-minute 1080p interview, 19.4 MB to 9.1 MB, still
+  1080p; an HDR clip, 3.4 MB to a 984 KB H.264 MP4; an iPhone photo, 1.2 MB HEIC
+  to a 941 KB JPEG.
+- Converting video to H.264 or H.265 now puts a keyframe every 10 seconds
+  instead of every half second. On a 1080p interview, H.265 at the same quality
+  came out about a fifth smaller, and H.264 at the same size looked sharper. HDR video converted to H.264 is mapped to standard range, so it
+  no longer looks grey.
+- Finished cards show the new size and how much was saved.
+
 ## v0.8.0
 
 - **Denoise voice.** A new AI tool removes background noise from speech recordings

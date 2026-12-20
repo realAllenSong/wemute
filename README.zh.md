@@ -38,11 +38,11 @@ Wemute 采用 AGPL 许可证，可以看作 Permute、CloudConvert、Convertio�
 
 界面风格叫"冰面"：浅色底上的柔和玻璃质感，只有一种钴蓝色点缀，支持浅色和深色。第一次转换之前，不需要先学会任何设置。
 
-## v0.8 新功能
+## v0.9 新功能
 
+- **压缩（v0.9.0）**：任何文件都能压。选一个大小（200 KB 到 25 MB，或者自己填），或者选「肉眼无损，尽量小」。能无损就无损，装不下就做一份这个大小里最好看的。压出来的文件，任何手机和电脑都能直接打开：视频是 H.264 MP4，照片是 JPEG 或 PNG，声音是 AAC 或 MP3，其他文件打成 ZIP。一段 1 分钟的 1080p 访谈从 19.4 MB 压到 9.1 MB，还是 1080p。
 - **人声降噪（v0.8.0）**：拖入一段讲话的录音，拿回去掉背景噪音的版本（ClearerVoice MossFormer2，在 CPU 上运行）。在 11 段真实带噪录音上，得分与 ClearerVoice 官方代码相同。
 - **给 AI 智能体用**：`wemute mcp` 是一个 MCP 服务器，Claude Code、Codex、Cursor、Claude Desktop 等智能体可以直接用 Wemute 读取和转换文件。**设置 › 集成** 里还能一键安装 `wemute` 技能，教 Claude Code 和 Codex 使用命令行。详见 [docs/cli.md](docs/cli.md#wemute-mcp--wemute-for-ai-agents)。
-- **`wemute extract`（v0.7.0）**把任何文件或文件夹变成给大模型读的 Markdown、文本或 JSON 行：带 OCR 的 PDF、Office 文件、截图、分出说话人的通话录音、邮件和压缩包。
 
 所有版本：[更新记录](CHANGELOG.zh.md) · [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
@@ -58,7 +58,7 @@ Wemute 采用 AGPL 许可证，可以看作 Permute、CloudConvert、Convertio�
 | Word、Pages、RTF、ODT | PDF、DOCX、ODT、RTF、TXT、HTML |
 | Excel、Numbers、CSV | XLSX、CSV、JSON、PDF、ODS |
 | PowerPoint、Keynote | PDF、PPTX、ODP、每页一张 PNG |
-| PDF | Word、页面图片、文字、压缩 PDF、合并 PDF、可搜索 PDF |
+| PDF | Word、页面图片、文字、合并 PDF、可搜索 PDF |
 | 电子书：EPUB、MOBI、AZW3 | EPUB、MOBI、AZW3、PDF |
 | Markdown、HTML、JSON | DOCX、PDF、HTML、CSV、XLSX |
 | 字体、SVG、压缩包 | WOFF2、TTF、OTF、WOFF；PNG、PDF；解压后的文件夹 |
@@ -66,6 +66,7 @@ Wemute 采用 AGPL 许可证，可以看作 Permute、CloudConvert、Convertio�
 - **记住你的选择**：每种文件在设置里都有默认格式，你每次选的格式会成为下一次的默认。
 - **从不覆盖文件**：可以保存到原文件夹，也可以保存到你指定的文件夹；还可以给每个输出文件名加上"-wemute"后缀。
 - **批量并行**：图片用多个核心同时处理，视频用硬件编码，文档单独排队。
+- **什么都能压小**：任何文件压到你选的大小，或者在肉眼无损的前提下压到最小，压出来的格式任何设备都能打开。
 
 <p align="center"><img src="docs/images/menu-image-zh.jpg" width="760" alt="图片菜单：格式、照片工具、识别并排" /></p>
 

@@ -44,8 +44,14 @@ The interface is "Ice": soft glass on a pale background, one cobalt accent,
 and light and dark modes. There are no settings to learn before your first
 conversion.
 
-## What's new in v0.8
+## What's new in v0.9
 
+- **Make smaller (v0.9.0).** Pick a size for any file (200 KB to 25 MB, or
+  your own) or "smallest with no visible loss". Wemute stays lossless when that
+  fits and otherwise makes the best-looking copy that does. What comes out opens
+  on any phone or computer: video as H.264 MP4, photos as JPEG or PNG, sound as
+  AAC or MP3, other files as ZIP. A 1-minute 1080p interview went from 19.4 MB
+  to 9.1 MB and stayed 1080p.
 - **Denoise voice (v0.8.0).** Drop a speech recording and get it back without the
   background noise (ClearerVoice MossFormer2, on the CPU). It scored the same as
   ClearerVoice's own code on 11 real noisy recordings.
@@ -54,9 +60,6 @@ conversion.
   with Wemute. **Settings › Integrations** also installs a `wemute` skill
   that teaches Claude Code and Codex the command line. See
   [docs/cli.md](docs/cli.md#wemute-mcp--wemute-for-ai-agents).
-- **`wemute extract` (v0.7.0)** turns any file or folder into Markdown, text or
-  JSON lines for language models: PDFs with OCR for scanned pages, Office
-  files, screenshots, call recordings with speaker labels, e-mails and archives.
 
 Every release: [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
@@ -72,7 +75,7 @@ Every release: [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com
 | Word, Pages, RTF, ODT | PDF, DOCX, ODT, RTF, TXT, HTML |
 | Excel, Numbers, CSV | XLSX, CSV, JSON, PDF, ODS |
 | PowerPoint, Keynote | PDF, PPTX, ODP, one PNG per slide |
-| PDF | Word, page images, text, a smaller PDF, merged PDFs, searchable PDFs |
+| PDF | Word, page images, text, merged PDFs, searchable PDFs |
 | E-books: EPUB, MOBI, AZW3 | EPUB, MOBI, AZW3, PDF |
 | Markdown, HTML, JSON | DOCX, PDF, HTML, CSV, XLSX |
 | Fonts, SVG, archives | WOFF2, TTF, OTF, WOFF; PNG, PDF; extracted folders |
@@ -84,6 +87,8 @@ Every release: [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com
   output name.
 - **Batches run in parallel.** Images use several cores, video uses the
   hardware encoder, and documents run in their own queue.
+- **Anything can be made smaller.** Any file to a size you pick, or as small as
+  it goes with no visible loss, in a format every device opens.
 
 <p align="center"><img src="docs/images/menu-image-en.jpg" width="760" alt="The image menu: formats, photo tools and recognition side by side" /></p>
 
