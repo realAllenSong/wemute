@@ -1,0 +1,8 @@
+# Same as "redirects" in vercel.json (the wemute.vercel.app host redirect is
+# Vercel-only).
+/tools/convert-image /image-converter 308
+/tools/compress-image /compress-image 308
+/tools/resize-image /resize-image 308
+/tools/round-corners /round-corners 308
+/mp4-to-gif /video-to-gif 308
+/zh/mp4-to-gif /zh/video-to-gif 308

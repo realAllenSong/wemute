@@ -1,0 +1,49 @@
+# Builds the web app (apps/web) and deploys it to the Cloudflare Worker "wemute"
+# (see apps/web/cloudflare/README.md). Vercel deploys main on its own, unaffected.
+name: Deploy site to Cloudflare
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/**"
+      - ".github/workflows/cloudflare.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # The public build settings of the Vercel project; they end up in the pages.
+      WEMUTE_SITE_URL: https://wemute.entropinia.com
+      PUBLIC_ADSENSE_ENABLED: "true"
+      PUBLIC_ADSENSE_CLIENT: ca-pub-3038381120098203
+      ADSENSE_PUBLISHER_ID: pub-3038381120098203
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Build static site
+        run: npm run build && cloudflare/stage.sh
+      - name: Deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: npx -y wrangler@4 deploy --config cloudflare/wrangler.jsonc
+      - name: No token yet
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::CLOUDFLARE_API_TOKEN is not set; built but did not deploy."

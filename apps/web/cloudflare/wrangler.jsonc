@@ -1,0 +1,14 @@
+// Cloudflare Worker that serves the static build (dist/client) at wemute.entropinia.com.
+// Vercel still builds and deploys main on its own and stays as the fallback.
+{
+  "name": "wemute",
+  "account_id": "d416698ed73edbaf8477976843f12a56",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../dist/client",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}
