@@ -214,7 +214,7 @@ def _ffprobe(path: Path) -> dict[str, Any]:
         "-v",
         "error",
         "-show_entries",
-        "format=duration:stream=codec_type,width,height,sample_rate,channels,duration",
+        "format=duration:stream=codec_type,width,height,sample_rate,channels,duration,color_transfer",
         "-of",
         "json",
         str(path),
@@ -498,6 +498,7 @@ def probe_file(path: Path, *, create_preview: bool = True) -> FileDescriptor:
     duration: float | None = None
     sample_rate: int | None = None
     channels: int | None = None
+    hdr = False
 
     if kind == MediaKind.IMAGE:
         if path.suffix.lower() in HEIC_SUFFIXES:
@@ -526,6 +527,7 @@ def probe_file(path: Path, *, create_preview: bool = True) -> FileDescriptor:
             if stream.get("codec_type") == "video" and width is None:
                 width = int(stream.get("width") or 0) or None
                 height = int(stream.get("height") or 0) or None
+                hdr = stream.get("color_transfer") in {"smpte2084", "arib-std-b67"}
             if stream.get("codec_type") == "audio" and sample_rate is None:
                 try:
                     sample_rate = int(stream.get("sample_rate") or 0) or None
@@ -551,4 +553,5 @@ def probe_file(path: Path, *, create_preview: bool = True) -> FileDescriptor:
         sample_rate=sample_rate,
         channels=channels,
         thumbnail_path=thumbnail,
+        hdr=hdr,
     )

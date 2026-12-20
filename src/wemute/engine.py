@@ -10,7 +10,7 @@ from pathlib import Path
 
 from collections.abc import Callable
 
-from wemute.capabilities import is_combine, release_output, target_definition, unique_output_path
+from wemute.capabilities import is_combine, is_compress, release_output, target_definition, unique_output_path
 from wemute.domain import MEDIA_KINDS, ConversionPlan, JobRecord, MediaKind, OperationKind
 from wemute.ai_engine import AIEngineAdapter
 from wemute.paths import CACHE_ROOT, resolve_engine
@@ -51,6 +51,7 @@ class FfmpegAdapter:
             job.source.kind not in MEDIA_KINDS
             or is_combine(job.target_format)
             or is_tool(job.target_format)
+            or is_compress(job.target_format)
         ):
             from wemute.engines import plan_file_job
 
@@ -99,12 +100,28 @@ class FfmpegAdapter:
             "error",
             "-nostdin",
             "-y",
+            *self._tone_map_device(job, definition.label),
             "-i",
             str(source),
         ]
         command.extend(self._encoding_arguments(job, definition.label))
         command.extend(["-map_metadata", "0", "-progress", "pipe:1", "-nostats", str(temporary)])
         return ConversionPlan(job.id, source, temporary, final, command)
+
+    @staticmethod
+    def _tone_maps(job: JobRecord, label: str) -> bool:
+        """H.264 is the format for playing anywhere: HDR going into it is brought
+        to standard range, or it looks grey and flat on most screens."""
+        if job.source.kind != MediaKind.VIDEO or not job.source.hdr or label not in {"MP4 (H.264)", "MKV (H.264)"}:
+            return False
+        from wemute.engines.compress.media import _can_tone_map
+
+        return _can_tone_map()
+
+    def _tone_map_device(self, job: JobRecord, label: str) -> list[str]:
+        from wemute.engines.compress.media import _HARDWARE
+
+        return list(_HARDWARE) if self._tone_maps(job, label) else []
 
     def _encoding_arguments(self, job: JobRecord, label: str) -> list[str]:
         if job.source.kind == MediaKind.AUDIO:
@@ -130,9 +147,17 @@ class FfmpegAdapter:
             # Apple Silicon VideoToolbox supports constant-quality encoding, which
             # sizes output to the content instead of inflating small clips.
             constant_quality = is_macos and platform.machine() == "arm64"
+            # VideoToolbox otherwise inserts a keyframe every half second, which
+            # costs about a fifth of the file at the same picture quality.
+            keyframes = ["-g", "250"]
+            if self._tone_maps(job, label):
+                from wemute.engines.compress.media import _tone_map
+
+                keyframes += ["-vf", _tone_map(None), "-color_primaries", "bt709", "-color_trc", "bt709",
+                              "-colorspace", "bt709"]
             if label == "MP4 (H.264)":
                 codec = "h264_videotoolbox" if is_macos else "libx264"
-                args = ["-c:v", codec]
+                args = ["-c:v", codec, *keyframes]
                 if constant_quality:
                     args += ["-q:v", "60"]
                 else:
@@ -140,7 +165,7 @@ class FfmpegAdapter:
                 return args + ["-tag:v", "avc1", "-c:a", "aac", "-b:a", "192k"]
             if label == "MP4 (H.265)":
                 codec = "hevc_videotoolbox" if is_macos else "libx265"
-                args = ["-c:v", codec]
+                args = ["-c:v", codec, *keyframes]
                 if constant_quality:
                     args += ["-q:v", "55"]
                 else:
@@ -152,8 +177,8 @@ class FfmpegAdapter:
             if label == "MKV (H.264)":
                 if is_macos:
                     quality = ["-q:v", "60"] if constant_quality else ["-b:v", "8M"]
-                    return ["-c:v", "h264_videotoolbox", *quality, "-c:a", "aac"]
-                return ["-c:v", "libx264", "-crf", "20", "-preset", "medium", "-c:a", "aac"]
+                    return ["-c:v", "h264_videotoolbox", *keyframes, *quality, "-c:a", "aac"]
+                return ["-c:v", "libx264", *keyframes, "-crf", "20", "-preset", "medium", "-c:a", "aac"]
             if label == "WebM (VP9)":
                 return ["-c:v", "libvpx-vp9", "-crf", "30", "-b:v", "0", "-c:a", "libopus"]
             return [

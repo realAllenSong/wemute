@@ -4,7 +4,7 @@ from collections.abc import Iterable
 
 from PySide6.QtCore import QAbstractListModel, QByteArray, QLocale, QModelIndex, Qt
 
-from wemute.capabilities import display_job_choice, options_for
+from wemute.capabilities import compress_target, display_job_choice, options_for
 from wemute.domain import JobRecord, JobStatus, MediaKind, OperationKind
 from wemute.presentation import (
     GROUP_LABELS,
@@ -49,6 +49,8 @@ class QueueModel(QAbstractListModel):
     IndeterminateRole = Qt.UserRole + 27
     StartedAtRole = Qt.UserRole + 28
     WaitingRole = Qt.UserRole + 29
+    ResultNoteRole = Qt.UserRole + 30
+    ResultMissedRole = Qt.UserRole + 31
 
     def __init__(self, jobs: Iterable[JobRecord] | None = None) -> None:
         super().__init__()
@@ -94,6 +96,8 @@ class QueueModel(QAbstractListModel):
             self.IndeterminateRole: QByteArray(b"indeterminate"),
             self.StartedAtRole: QByteArray(b"startedAt"),
             self.WaitingRole: QByteArray(b"waiting"),
+            self.ResultNoteRole: QByteArray(b"resultNote"),
+            self.ResultMissedRole: QByteArray(b"resultMissed"),
         }
 
     def rowCount(self, parent: QModelIndex = QModelIndex()) -> int:  # noqa: N802
@@ -154,6 +158,8 @@ class QueueModel(QAbstractListModel):
             self.IndeterminateRole: job.indeterminate,
             self.StartedAtRole: job.started_at,
             self.WaitingRole: bool(job.waiting_component),
+            self.ResultNoteRole: job.note if job.status == JobStatus.SUCCEEDED else "",
+            self.ResultMissedRole: _missed_target(job),
         }
         return values.get(role)
 
@@ -212,3 +218,11 @@ class QueueModel(QAbstractListModel):
             for index, (_, payload) in enumerate(row for row in self._rows if row[0] == "job")
             if isinstance(payload, JobRecord)
         }
+
+
+def _missed_target(job: JobRecord) -> bool:
+    """A compressed file that came out over the size it was asked for."""
+    target = compress_target(job.target_format)
+    return bool(
+        target and job.status == JobStatus.SUCCEEDED and job.output_size is not None and job.output_size > target
+    )

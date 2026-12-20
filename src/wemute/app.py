@@ -77,6 +77,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--show-palette", nargs="?", const="", metavar="QUERY", help=argparse.SUPPRESS)
     parser.add_argument("--show-tools-menu", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--show-compress-size", metavar="KIND", help=argparse.SUPPRESS)
+    parser.add_argument("--qa-compress", metavar="KIND:KB", help=argparse.SUPPRESS)
     parser.add_argument("--show-shortcuts", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--dump-menu", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--show-components", action="store_true", help=argparse.SUPPRESS)
@@ -362,6 +364,11 @@ def main(argv: list[str] | None = None) -> int:
 
     root = engine.rootObjects()[0]
     _hide_native_title(root)
+    if arguments.screenshot:
+        # Visual QA renders as usual but stays out of the way: see-through and
+        # never taking focus from whatever the person is doing.
+        root.setFlag(Qt.WindowType.WindowDoesNotAcceptFocus, True)
+        root.setOpacity(0.0)
     settings_window = root.findChild(QObject, "settingsWindow")
     if settings_window is not None:
         settings_window.visibleChanged.connect(
@@ -388,6 +395,18 @@ def main(argv: list[str] | None = None) -> int:
                 root, "openPalette", Q_ARG("QVariant", arguments.show_palette)
             ),
         )
+    if arguments.qa_compress:
+        kind, _, kilobytes = arguments.qa_compress.partition(":")
+        QTimer.singleShot(700, lambda: controller.setGroupCompressSize(kind, int(kilobytes or 0)))
+    if arguments.show_compress_size:
+        sheet = root.findChild(QObject, "compressSizeSheet")
+        if sheet:
+            QTimer.singleShot(
+                900,
+                lambda: QMetaObject.invokeMethod(
+                    sheet, "openFor", Q_ARG("QVariant", arguments.show_compress_size), Q_ARG("QVariant", 1500)
+                ),
+            )
     if arguments.show_tools_menu:
         QTimer.singleShot(900, lambda: QMetaObject.invokeMethod(root, "openToolsMenu"))
     if arguments.show_shortcuts:
@@ -448,16 +467,27 @@ def main(argv: list[str] | None = None) -> int:
             QTimer.singleShot(60, QCoreApplication.quit)
 
     if arguments.show_menu:
-        def find_menu(item: QObject) -> QObject | None:
+        import shiboken6
+
+        def find_menu(start: QObject) -> QObject | None:
+            # Items are reachable both as QObject children and as visual
+            # children; visit each once, or the walk doubles at every level.
             name = f"formatMenu-{arguments.show_menu}"
-            children = list(item.children())
-            if hasattr(item, "childItems"):
-                children += item.childItems()
-            for child in children:
-                if child.objectName() == name:
-                    return child
-                if found := find_menu(child):
-                    return found
+            seen: set[int] = set()
+            queue = [start]
+            while queue:
+                item = queue.pop()
+                # The C++ object, not the Python wrapper: wrappers come and go
+                # and their id() values get reused.
+                key = shiboken6.getCppPointer(item)[0]
+                if key in seen:
+                    continue
+                seen.add(key)
+                if item.objectName() == name:
+                    return item
+                queue.extend(item.children())
+                if hasattr(item, "childItems"):
+                    queue.extend(item.childItems())
             return None
 
         def open_menu(attempts: int = 12) -> None:

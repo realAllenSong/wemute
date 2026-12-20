@@ -201,7 +201,7 @@ _HTML = frozenset({".html", ".htm"})
 PER_PAGE_PNG = "PNG (per page)"
 PER_PAGE_JPG = "JPG (per page)"
 PER_SLIDE_PNG = "PNG (per slide)"
-SMALLER_PDF = "Smaller PDF"
+SMALLER_PDF = "Smaller PDF"  # older queues and preferences; now a compress choice
 EXTRACT = "Folder"
 
 FILE_TARGETS: dict[MediaKind, list[FileTarget]] = {
@@ -231,7 +231,6 @@ FILE_TARGETS: dict[MediaKind, list[FileTarget]] = {
         FileTarget(PER_PAGE_PNG, "", folder=True),
         FileTarget(PER_PAGE_JPG, "", folder=True),
         FileTarget("TXT", ".txt"),
-        FileTarget(SMALLER_PDF, ".pdf"),
     ],
     MediaKind.EBOOK: [
         FileTarget("PDF", ".pdf"),
@@ -266,6 +265,38 @@ PACK_7Z = "One 7Z"
 COMBINE_EXTENSIONS = {COMBINE_PDF: ".pdf", MERGE_PDF: ".pdf", PACK_ZIP: ".zip", PACK_7Z: ".7z"}
 
 
+# 压缩: any file, in its own format. "Smaller" is as small as it looks;
+# "Smaller:2000" is the best-looking copy within 2,000 KB (decimal, like
+# Finder, so it also fits a form's 2 MiB limit).
+COMPRESS = "Smaller"
+COMPRESS_SIZES_KB = (200, 500, 1000, 2000, 5000, 10000, 25000)
+
+
+def compress_target(choice: str) -> int | None:
+    """Bytes a compress choice allows: 0 for "as small as it looks", None if not one."""
+    if choice in (COMPRESS, SMALLER_PDF):
+        # "Smaller PDF" was the PDF-only compressor before 压缩 covered every file.
+        return 0
+    head, separator, value = choice.partition(":")
+    if head != COMPRESS or not separator or not value.isdigit() or int(value) <= 0:
+        return None
+    return int(value) * 1000
+
+
+def is_compress(choice: str) -> bool:
+    return compress_target(choice) is not None
+
+
+def compress_choice(kilobytes: int) -> str:
+    return f"{COMPRESS}:{kilobytes}" if kilobytes > 0 else COMPRESS
+
+
+def compress_choices(kind: MediaKind) -> list[str]:
+    if kind == MediaKind.OTHER:
+        return []
+    return [COMPRESS, *(compress_choice(size) for size in COMPRESS_SIZES_KB)]
+
+
 def combine_choices(kind: MediaKind) -> list[str]:
     if kind == MediaKind.OTHER:
         return []
@@ -286,7 +317,7 @@ def _offers(target: FileTarget, suffix: str) -> bool:
     if target.sources is not None and suffix not in target.sources:
         return False
     # Re-saving into the same format is a no-op, except deliberate rewrites.
-    return target.label == SMALLER_PDF or target.extension != suffix
+    return target.extension != suffix
 
 
 def file_targets_for(kind: MediaKind, suffix: str) -> list[str]:
@@ -319,6 +350,8 @@ def default_file_target(kind: MediaKind, suffix: str) -> str | None:
 
 
 def target_extension(kind: MediaKind, label: str) -> str | None:
+    if is_compress(label):
+        return None
     if is_tool(label):
         tool = tool_for(label)
         return (tool.extension or None) if tool else None
@@ -418,6 +451,8 @@ def target_definition(label: str) -> TargetDefinition:
 
 def is_compatible(kind: MediaKind, target: str, suffix: str | None = None) -> bool:
     """Whether ``target`` is an output of ``kind`` (and of that source format, if given)."""
+    if is_compress(target):
+        return kind != MediaKind.OTHER
     if is_tool(target):
         tool = tool_for(target)
         return bool(tool and kind in tool.kinds)

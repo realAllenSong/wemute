@@ -88,13 +88,22 @@ TOOLS: list[dict[str, Any]] = [
             "becomes its kind's default format (HEIC→JPG, MOV→MP4, DOCX→PDF…). With `action`, "
             "every file runs through that tool: a format (format:image:PNG, format:audio:MP3, to_pdf…), "
             "photo tools (remove_background, id_white, portrait_blur, ocr_pdf, scan_pdf…), subtitles "
-            "and more; see list_actions. Outputs never overwrite existing files."
+            "and more; see list_actions. With `max_size` (\"2MB\", \"500KB\", \"smallest\"), every file is "
+            "compressed to that size or under, lossless when that fits, otherwise the best quality that "
+            "fits, in a format any device opens (HEIC→JPEG, HEVC/HDR video→H.264 MP4, Opus→AAC; JPEG, "
+            "PNG, MP3, H.264 MP4, PDF and Office keep theirs); each result says the new size and whether "
+            "the target was reached. "
+            "Outputs never overwrite existing files."
         ),
         "inputSchema": {
             "type": "object",
             "properties": {
                 "paths": _PATHS,
                 "action": {"type": "string", "description": "A tool id from list_actions. Omit for default formats."},
+                "max_size": {"type": "string",
+                             "description": "Compress each file to this size or under, e.g. \"2MB\" or \"500KB\" "
+                                            "(decimal, like Finder); \"smallest\" = as small as it goes with no "
+                                            "visible loss. Use instead of action, or with action \"compress\"."},
                 "out_dir": {"type": "string",
                             "description": "Absolute folder for the outputs. Default: the app's save location setting "
                                            "(normally next to each original)."},
@@ -210,10 +219,19 @@ def _extract(arguments: dict[str, Any]) -> tuple[str, bool]:
     return text, errors == len(parts)
 
 
+def _size(value: int) -> str:
+    for unit, step in (("GB", 1e9), ("MB", 1e6), ("KB", 1e3)):
+        if value >= step:
+            return f"{value / step:.1f} {unit}"
+    return f"{value} B"
+
+
 def _convert(arguments: dict[str, Any]) -> tuple[str, bool]:
     command = ["convert", *_paths(arguments)]
     if arguments.get("action"):
         command += ["--action", str(arguments["action"])]
+    if arguments.get("max_size"):
+        command += ["--max-size", str(arguments["max_size"])]
     if arguments.get("out_dir"):
         command += ["--out", str(Path(str(arguments["out_dir"])).expanduser())]
     _code, lines, stderr = _run(command)
@@ -224,7 +242,9 @@ def _convert(arguments: dict[str, Any]) -> tuple[str, bool]:
     rows = []
     for item in files:
         if item.get("ok"):
-            rows.append(f"✓ {item.get('source')} → {item.get('output')}")
+            size = f" ({_size(item['bytes'])})" if item.get("bytes") else ""
+            note = f" · {item['note']}" if item.get("note") else ""
+            rows.append(f"✓ {item.get('source')} → {item.get('output')}{size}{note}")
         else:
             rows.append(f"✗ {item.get('source')}: {item.get('error') or 'failed'}")
     summary = f"Converted {result.get('converted', 0)}, failed {result.get('failed', 0)}."

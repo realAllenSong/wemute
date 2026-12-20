@@ -147,8 +147,8 @@ def tools_for(kind: MediaKind, count: int = 1) -> list[Tool]:
 # ── wording ──────────────────────────────────────────────────────────────
 
 SECTION_TITLES = {
-    "zh": {"formats": "格式", RECOGNIZE: "识别与整理", PHOTO: "照片工具", SPEECH: "语音 · ThunderTalk", "ai": "AI"},
-    "en": {"formats": "Formats", RECOGNIZE: "Recognize & organize", PHOTO: "Photo tools", SPEECH: "Speech · ThunderTalk", "ai": "AI"},
+    "zh": {"formats": "格式", "compress": "压缩", RECOGNIZE: "识别与整理", PHOTO: "照片工具", SPEECH: "语音 · ThunderTalk", "ai": "AI"},
+    "en": {"formats": "Formats", "compress": "Make smaller", RECOGNIZE: "Recognize & organize", PHOTO: "Photo tools", SPEECH: "Speech · ThunderTalk", "ai": "AI"},
 }
 
 # key: (menu label, pill label). Variants show only their chip in the menu.

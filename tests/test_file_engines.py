@@ -148,9 +148,9 @@ def test_smaller_pdf_shrinks_photo_pages(tmp_path: Path) -> None:
     import pikepdf
 
     source = fx.make_image_pdf(tmp_path / "scan.pdf")
-    output = convert(source, "Smaller PDF", tmp_path / "out")
+    output = convert(source, "Smaller:2000", tmp_path / "out")
     assert output.name == "scan compressed.pdf"
-    assert output.stat().st_size < source.stat().st_size * 0.7
+    assert output.stat().st_size <= 2_000_000 < source.stat().st_size
     with pikepdf.open(output) as pdf:
         assert len(pdf.pages) == 1
 

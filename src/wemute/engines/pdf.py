@@ -133,66 +133,6 @@ def to_docx(source: Path, output: Path, reporter: Reporter) -> None:
         raise reporter.error("bad_pdf")
 
 
-def compress(source: Path, output: Path, reporter: Reporter, max_edge: int = 2000, quality: int = 70) -> None:
-    """Downsample and re-encode large images, then rewrite with compressed streams."""
-    import pikepdf
-    from PIL import Image
-    from pikepdf import Name, PdfImage
-
-    try:
-        pdf = pikepdf.open(source)
-    except pikepdf.PasswordError as exc:
-        raise reporter.error("encrypted_pdf") from exc
-    except pikepdf.PdfError as exc:
-        raise reporter.error("bad_pdf") from exc
-    reporter.stage("stage_compressing")
-    with pdf:
-        images = [
-            obj
-            for obj in pdf.objects
-            if isinstance(obj, pikepdf.Stream) and obj.get("/Subtype") == Name.Image
-        ]
-        for index, stream in enumerate(images):
-            reporter.progress(0.9 * index / max(1, len(images)))
-            try:
-                if stream.get("/ImageMask") or int(stream.get("/BitsPerComponent", 8)) != 8:
-                    continue
-                if "/SMask" in stream and stream.get("/Filter") != Name.DCTDecode:
-                    # Keep lossless images with transparency untouched.
-                    continue
-                pdf_image = PdfImage(stream)
-                if pdf_image.colorspace not in {"/DeviceRGB", "/DeviceGray", "/ICCBased"}:
-                    continue
-                image = pdf_image.as_pil_image()
-                if image.mode not in {"RGB", "L"}:
-                    continue
-                if max(image.size) > max_edge:
-                    image.thumbnail((max_edge, max_edge), Image.Resampling.LANCZOS)
-                buffer = io.BytesIO()
-                image.save(buffer, "JPEG", quality=quality, optimize=True)
-                data = buffer.getvalue()
-                if len(data) >= len(stream.read_raw_bytes()):
-                    continue
-                stream.write(data, filter=Name.DCTDecode)
-                stream.Width, stream.Height = image.size
-                stream.ColorSpace = Name.DeviceRGB if image.mode == "RGB" else Name.DeviceGray
-                stream.BitsPerComponent = 8
-                for key in ("/DecodeParms", "/Decode"):
-                    if key in stream:
-                        del stream[key]
-            except Exception:  # noqa: BLE001 - leave any image we cannot safely rewrite
-                continue
-        reporter.stage("stage_saving")
-        pdf.remove_unreferenced_resources()
-        pdf.save(
-            output,
-            compress_streams=True,
-            recompress_flate=True,
-            object_stream_mode=pikepdf.ObjectStreamMode.generate,
-        )
-    reporter.progress(1.0)
-
-
 def merge(sources: list[Path], output: Path, reporter: Reporter) -> None:
     import pikepdf
 

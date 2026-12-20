@@ -53,14 +53,27 @@ wemute actions                                         # every tool id and its t
 wemute convert photo.heic                              # each kind to its default format
 wemute convert --action to_pdf *.docx --out ~/Desktop/pdfs
 wemute convert --action remove_background shot.png --plain   # print only output paths
+wemute convert --max-size 2MB scan.pdf clip.mov photo.heic    # each file to 2 MB or under
 ```
+
+**Compress to a size:** `--max-size 500KB|2MB|smallest` works on any file and
+the result opens on any device: lossless when that fits, otherwise the
+best-looking copy that fits (photos, videos, audio, PDF and Office pictures;
+other files are zipped). HEIC/AVIF/TIFF come out as JPEG (PNG with
+transparency), any video as H.264 MP4 (HDR tone mapped), Opus/WMA/AMR as AAC
+.m4a; JPEG, PNG, MP3, H.264 MP4, PDF and Office keep their format. A file
+already small enough in such a format is kept. Each `file` line has `bytes` and
+a `note`; a note like "Couldn't reach 200 KB; the smallest that's still
+usable is 410 KB" means the target was not met.
 
 Useful tool ids:
 
 - **Formats:** `format:image:PNG`, `format:image:JPEG`, `format:video:MP4 (H.264)`,
   `format:audio:MP3`, `format:document:PDF`, `format:pdf:DOCX`.
 - **Documents and PDF:** `to_pdf`, `images_to_pdf`, `merge_pdf`,
-  `compress_pdf`, `pdf_to_word`.
+  `pdf_to_word`.
+- **Compress:** `compress` (no visible loss), `compress_200kb` … `compress_25mb`,
+  or any size with `--max-size`.
 - **Photos:** `remove_background`, `id_white`, `id_blue`, `id_red`,
   `portrait_blur`, `crop_1x1`, `faces_blur`.
 - **OCR and scans:** `ocr_pdf` (searchable PDF), `ocr_text`, `scan_pdf`

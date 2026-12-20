@@ -51,6 +51,10 @@ ICON_PATHS: dict[str, str] = {
         'C21.965 6.012 17.461 2 12 2z"/>'
     ),
     "check": '<path d="M20 6 9 17l-5-5"/>',
+    "shrink": (
+        '<path d="m15 15 6 6m-6-6v4.8m0-4.8h4.8"/><path d="M9 19.8V15m0 0H4.2M9 15l-6 6"/>'
+        '<path d="M15 4.2V9m0 0h4.8M15 9l6-6"/><path d="M9 4.2V9m0 0H4.2M9 9 3 3"/>'
+    ),
     "circle-check": '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
     "circle-x": '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
     "clock": '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',

@@ -19,9 +19,10 @@ from wemute.capabilities import (
     PER_PAGE_JPG,
     PER_PAGE_PNG,
     PER_SLIDE_PNG,
-    SMALLER_PDF,
+    compress_target,
     file_target,
     is_combine,
+    is_compress,
     unique_output_path,
 )
 from wemute.domain import ConversionPlan, JobRecord, MediaKind
@@ -52,6 +53,10 @@ class ComponentMissing(RuntimeError):
 
 def route(kind: MediaKind, suffix: str, target: str) -> Route:
     suffix = suffix.lower()
+    if is_compress(target):
+        # Video and pictures share their own lanes with conversions; the rest are light.
+        lane = kind.value if kind in {MediaKind.IMAGE, MediaKind.AUDIO, MediaKind.VIDEO} else "files"
+        return Route("compress", None, lane)
     if is_tool(target):
         if TOOL_BY_KEY[target].engine in SPEECH_ENGINES:
             return Route("speech", None, "speech")
@@ -148,6 +153,8 @@ def plan_file_job(
     sources = [Path(item.source.path) for item in jobs]
     if chosen.engine in {"vision", "speech"}:
         return _plan_tool(job, destination, sources, language)
+    if chosen.engine == "compress":
+        return _plan_compress(job, destination, source, language)
 
     folder = False
     if chosen.engine == "combine":
@@ -162,8 +169,6 @@ def plan_file_job(
         if definition.folder:
             stem = archive_stem(source) if kind == MediaKind.ARCHIVE else source.stem
             final = unique_output_path(source, destination, "", stem=stem)
-        elif target == SMALLER_PDF:
-            final = unique_output_path(source, destination, ".pdf", suffix=" compressed")
         else:
             final = unique_output_path(source, destination, definition.extension)
     temporary = _temporary_for(final, job.id, folder)
@@ -192,6 +197,27 @@ def plan_file_job(
     return ConversionPlan(
         job.id, source, temporary, final, worker_command(request), folder_output=folder
     )
+
+
+COMPRESS_SUFFIX = {"zh": " 压缩", "en": " compressed"}
+
+
+def _plan_compress(job: JobRecord, destination: Path, source: Path, language: str) -> ConversionPlan:
+    """"海边.jpg" → "海边 压缩.jpg". The worker reports another extension if the
+    format had to change (WAV → FLAC, a text file → ZIP)."""
+    suffix = COMPRESS_SUFFIX.get(language, COMPRESS_SUFFIX["en"])
+    extension = ".png" if source.suffix.lower() == ".bmp" else source.suffix
+    final = unique_output_path(source, destination, extension, suffix=suffix)
+    temporary = _temporary_for(final, job.id, False)
+    request = {
+        "engine": "compress",
+        "sources": [str(source)],
+        "source_kind": job.source.kind.value,
+        "output": str(temporary),
+        "target_bytes": compress_target(job.target_format) or 0,
+        "language": language,
+    }
+    return ConversionPlan(job.id, source, temporary, final, worker_command(request))
 
 
 def _plan_tool(job: JobRecord, destination: Path, sources: list[Path], language: str) -> ConversionPlan:

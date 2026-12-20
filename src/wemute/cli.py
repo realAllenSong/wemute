@@ -1,17 +1,19 @@
 """Headless conversions for Finder Quick Actions, Shortcuts and scripts.
 
-    Wemute --cli convert FILE… [--action ID] [--notify]
+    Wemute --cli convert FILE… [--action ID] [--max-size SIZE] [--notify]
     Wemute --cli actions
 
 ``convert`` runs the same queue as the window: each file gets the user's
 default format for its kind (设置 · 转换 · 默认格式), or the tool named by
 ``--action`` (an id from the 工具 menu, e.g. ``remove_background``, ``to_pdf``,
-``subtitles_srt``). Save location and naming follow the settings too. The
+``subtitles_srt``). ``--max-size 2MB`` compresses every file to that size or
+under, as good-looking as it fits (``--max-size smallest``: as small as it goes
+with no visible loss). Save location and naming follow the settings too. The
 open window's file list is never touched.
 
 stdout carries one JSON line per finished file and a final summary:
 
-    {"type": "file", "source": "/a.heic", "ok": true, "output": "/a.jpg"}
+    {"type": "file", "source": "/a.heic", "ok": true, "output": "/a.jpg", "bytes": 812345, "note": ""}
     {"type": "result", "ok": true, "converted": 3, "failed": 0}
 
 Exit status 0 when every file converted, 1 otherwise.
@@ -27,7 +29,7 @@ import sys
 import time
 from pathlib import Path
 
-from wemute.domain import JobRecord, JobStatus
+from wemute.domain import JobRecord, JobStatus, MediaKind
 from wemute.persistence import QueueStore
 
 
@@ -70,6 +72,9 @@ def _parser() -> argparse.ArgumentParser:
     convert = sub.add_parser("convert", help="convert files with the default formats or one tool")
     convert.add_argument("paths", nargs="+")
     convert.add_argument("--action", default="", help="a tool id from `Wemute --cli actions`")
+    convert.add_argument("--max-size", default="", metavar="SIZE",
+                         help="compress each file to this size or under: 500KB, 2MB, 1.5MB; "
+                              "'smallest' = as small as it goes with no visible loss")
     convert.add_argument("--out", default="", help="save outputs in this folder for this run (default: the app's setting)")
     convert.add_argument("--notify", action="store_true", help="show a notification when done")
     convert.add_argument("--plain", action="store_true", help="print only the output paths, one per line")
@@ -110,6 +115,25 @@ def _list_actions(language: str) -> int:
     return 0
 
 
+def parse_size(value: str) -> int | None:
+    """Kilobytes for "500KB", "2MB", "1.5 mb", "2000" (KB); 0 for "smallest"; None if unreadable.
+
+    Decimal, like Finder: 2 MB is 2,000,000 bytes, which also fits a site's
+    2 MiB limit."""
+    import re
+
+    text = value.strip().lower().replace(" ", "")
+    if text in {"smallest", "auto", "0", "min"}:
+        return 0
+    match = re.fullmatch(r"(\d+(?:\.\d+)?)(k|kb|m|mb|g|gb)?", text)
+    if not match:
+        return None
+    number = float(match.group(1))
+    unit = (match.group(2) or "kb")[0]
+    kilobytes = round(number * {"k": 1, "m": 1000, "g": 1_000_000}[unit])
+    return kilobytes if kilobytes > 0 else None
+
+
 def _convert(arguments: argparse.Namespace, language: str) -> int:
     from PySide6.QtCore import QTimer
 
@@ -122,6 +146,21 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
     if arguments.action and (action is None or not action.choices):
         _emit(type="result", ok=False, error=f"unknown action: {arguments.action}", code="bad_args")
         return 1
+    choices = dict(action.choices) if action is not None else None
+    hint = hint_for(action, language) if action is not None else ""
+    if arguments.max_size:
+        from wemute.capabilities import compress_choice, is_compress
+
+        kilobytes = parse_size(arguments.max_size)
+        if kilobytes is None:
+            _emit(type="result", ok=False, error=f"unreadable size: {arguments.max_size} (try 500KB or 2MB)",
+                  code="bad_args")
+            return 1
+        if action is not None and not all(is_compress(choice) for _kind, choice in action.choices):
+            _emit(type="result", ok=False, error="--max-size only goes with --action compress", code="bad_args")
+            return 1
+        choices = {kind: compress_choice(kilobytes) for kind in MediaKind if kind != MediaKind.OTHER}
+        hint = ""
 
     model = QueueModel()
     model.set_language(language)
@@ -131,10 +170,10 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
         out = Path(arguments.out).expanduser().resolve()
         out.mkdir(parents=True, exist_ok=True)
         controller._destination = str(out)  # noqa: SLF001 - same package
-    if action is not None:
+    if choices is not None:
         # Armed before the files arrive, exactly like choosing a tool first in
         # the window, so 添加后自动开始 never starts them with the defaults.
-        controller.apply_action(dict(action.choices), hint_for(action, language))
+        controller.apply_action(choices, hint)
 
     paths = [str(Path(path).expanduser().resolve()) for path in arguments.paths]
     started = time.monotonic()
@@ -156,6 +195,8 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
                 ok=job.status == JobStatus.SUCCEEDED,
                 output=getattr(job, "output_path", "") or "",
                 error=job.error or "",
+                bytes=job.output_size or 0,
+                note=job.note or "",
             )
         ok = bool(converted) and not failed and not skipped
         nothing = ("没有可以转换的文件" if zh else "No files Wemute can convert") if not skipped else not_applicable
@@ -189,8 +230,8 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
             if probing:
                 QTimer.singleShot(200, poll)
                 return
-            if action is not None:
-                kinds = {kind for kind, _choice in action.choices}
+            if choices is not None:
+                kinds = set(choices)
                 for job in list(model.jobs):
                     if job.source.kind not in kinds:
                         skipped.append(job.source.path)

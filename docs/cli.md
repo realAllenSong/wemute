@@ -107,6 +107,8 @@ With `--format json`, stdout carries nothing but JSON, one object per line:
 wemute convert photo.heic                          # each kind to its default format (Settings › Convert)
 wemute convert --action to_pdf *.docx              # one tool for every file it applies to
 wemute convert --action remove_background a.jpg --plain   # print only the output paths
+wemute convert --max-size 2MB *                    # every file to 2 MB or under, playable anywhere
+wemute convert --max-size smallest recording.mov   # as small as it goes with no visible loss
 wemute actions                                     # every tool id and its title
 ```
 
@@ -114,10 +116,30 @@ wemute actions                                     # every tool id and its title
   filename suffix.
 - Files the chosen tool doesn't apply to are skipped, never converted to a
   default format.
+- `--max-size SIZE` compresses each file to that size or under: `500KB`,
+  `2MB`, `1.5MB` (decimal, like Finder, so 2 MB also fits a 2 MiB upload
+  limit). Whatever comes out opens on any phone, computer or browser:
+  - JPEG, PNG, WebP, GIF, MP3, AAC, FLAC, WAV, H.264 MP4, PDF and Office
+    files keep their format; HEIC, AVIF and TIFF become JPEG (PNG with
+    transparency), HEVC/AV1/VP9/ProRes and HDR video become H.264 MP4 in
+    standard range, Opus, Vorbis, WMA and AMR become AAC (.m4a);
+  - lossless whenever that fits, otherwise the best-looking copy that fits;
+  - photos search quality and size, measured against the original;
+  - videos are re-encoded in H.264 at the bitrate the size allows, at the
+    picture size that measures best for that bitrate;
+  - PDFs and Office files only shrink their pictures, never text or vector
+    drawings;
+  - other files are packed into ZIP, losslessly.
+
+  A file already under the size is kept as it is, unless it is in a format
+  some devices can't open; then it is converted, no larger than before. When
+  a size can't be reached without making the file unusable, the smallest
+  usable copy is written and its `note` says so. `--max-size smallest` keeps every file
+  looking the same and makes it as small as that allows.
 - stdout carries one JSON line per file, then a result line:
 
   ```json
-  {"type": "file", "source": "…", "ok": true, "output": "…", "error": ""}
+  {"type": "file", "source": "…", "ok": true, "output": "…", "error": "", "bytes": 1912345, "note": "Pictures on the pages reduced to 120 DPI"}
   {"type": "result", "ok": true, "converted": 3, "failed": 0}
   ```
 
@@ -154,7 +176,7 @@ needs no account or API key, and nothing is uploaded.
 | Tool | What it does |
 |---|---|
 | `extract` | Files or folders → Markdown or plain text. Same coverage as `wemute extract`. |
-| `convert` | Files → new files, with the default formats or one tool (`action`), optionally into `out_dir`. |
+| `convert` | Files → new files, with the default formats or one tool (`action`), or compressed to a size (`max_size`, e.g. `"2MB"`), optionally into `out_dir`. |
 | `list_actions` | The tool ids `convert` accepts, with an optional `query`. |
 | `list_models` / `install_model` | The optional AI models, and downloading one. |
 | `doctor` | What works on this Mac. |

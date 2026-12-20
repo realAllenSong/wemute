@@ -311,7 +311,6 @@ _CHOICE_LABELS = {
         "PNG (per page)": "每页一张 PNG",
         "JPG (per page)": "每页一张 JPG",
         "PNG (per slide)": "每页一张 PNG",
-        "Smaller PDF": "更小的 PDF",
         "Folder": "文件夹",
         "One PDF": "一个 PDF",
         "Merged PDF": "一个 PDF",
@@ -329,7 +328,6 @@ _CHOICE_LABELS = {
         "PNG (per page)": "PNG per page",
         "JPG (per page)": "JPG per page",
         "PNG (per slide)": "PNG per slide",
-        "Smaller PDF": "Smaller PDF",
         "Folder": "folders",
         "One PDF": "one PDF",
         "Merged PDF": "one PDF",
@@ -355,7 +353,35 @@ _COMBINE_MENU = {
 }
 
 
+def size_label(kilobytes: int) -> str:
+    """"200 KB", "1 MB", "2.5 MB", "25 MB" (decimal, like Finder)."""
+    if kilobytes >= 1000:
+        value = kilobytes / 1000
+        return f"{value:g} MB" if value < 1000 else f"{value / 1000:g} GB"
+    return f"{kilobytes} KB"
+
+
+def compress_label(choice: str, language: str = "en", menu: bool = False) -> str:
+    """Pill: "2 MB 以内" / "under 2 MB"; menu chips: "2 MB"."""
+    from wemute.capabilities import compress_target
+
+    target = compress_target(choice)
+    zh = language == "zh"
+    if not target:
+        if menu:
+            return "肉眼无损，尽量小" if zh else "Smallest with no visible loss"
+        return "最小，肉眼无损" if zh else "smallest, no visible loss"
+    label = size_label(target // 1000)
+    if menu:
+        return label
+    return f"{label} 以内" if zh else f"under {label}"
+
+
 def choice_label(choice: str, language: str = "en") -> str:
+    from wemute.capabilities import is_compress
+
+    if is_compress(choice):
+        return compress_label(choice, language)
     if (label := tools.pill_label(choice, language)) is not None:
         return label
     return _CHOICE_LABELS.get(language, _CHOICE_LABELS["en"]).get(choice, choice)
@@ -370,6 +396,8 @@ def sentence_words(kind: MediaKind, target: str, language: str = "en") -> tuple[
     if (words := tools.sentence_words(target, language)) is not None:
         return words
     zh = language == "zh"
+    if target.startswith("Smaller"):
+        return ("把", "压缩到") if zh else ("Compress", "to")
     if target == "One PDF":
         return ("把", "合成") if zh else ("Combine", "into")
     if target == "Merged PDF":

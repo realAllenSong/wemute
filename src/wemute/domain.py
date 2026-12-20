@@ -65,6 +65,8 @@ class FileDescriptor:
     sample_rate: int | None = None
     channels: int | None = None
     thumbnail_path: str | None = None
+    # HDR video (HLG or PQ, e.g. an iPhone clip): converting it to H.264 tone maps it.
+    hdr: bool = False
 
     @property
     def source_format(self) -> str:

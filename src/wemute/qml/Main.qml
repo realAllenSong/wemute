@@ -62,7 +62,7 @@ ApplicationWindow {
     property bool showSelection: false
     readonly property bool hasPopupOpen: openMenus > 0 || settingsWindow.visible
         || commandPalette.opened || shortcutsSheet.opened
-        || imageOptionsPopup.opened || eraseMaskPopup.opened
+        || imageOptionsPopup.opened || eraseMaskPopup.opened || compressSizeSheet.opened
     readonly property int columns: cardFlow.columns
 
     function tr(key) {
@@ -500,6 +500,8 @@ ApplicationWindow {
                                                     onChosen: function(key) {
                                                         if (key === "__options")
                                                             imageOptionsPopup.open()
+                                                        else if (key === "__compress_custom")
+                                                            compressSizeSheet.openFor(line.modelData.kind, line.modelData.compressKb)
                                                         else
                                                             jobController.setGroupTargetFormat(line.modelData.kind, key)
                                                     }
@@ -1108,6 +1110,11 @@ ApplicationWindow {
     ImageOptionsSheet {
         id: imageOptionsPopup
         objectName: "imageOptionsPopup"
+    }
+
+    CompressSizeSheet {
+        id: compressSizeSheet
+        objectName: "compressSizeSheet"
     }
 
     EraseEditor { id: eraseMaskPopup; objectName: "eraseMaskPopup" }

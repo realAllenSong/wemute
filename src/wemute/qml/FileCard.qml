@@ -22,6 +22,10 @@ Item {
     required property bool indeterminate
     required property real startedAt
     required property bool waiting
+    required property string resultSize
+    required property string resultDelta
+    required property string resultNote
+    required property bool resultMissed
     property bool removable: true
     property bool showSelection: true
 
@@ -50,6 +54,8 @@ Item {
     readonly property string detailLine: {
         if (waiting)
             return stage
+        if (isDone && resultSize.length > 0)
+            return resultDelta.length > 0 ? resultSize + " · " + resultDelta : resultSize
         if (!isRunning)
             return ""
         var parts = []
@@ -80,9 +86,10 @@ Item {
         }
     }
 
-    ToolTip.visible: card.isFailed && hover.hovered && card.errorText.length > 0
+    readonly property string hoverText: card.isFailed ? card.errorText : (card.isDone ? card.resultNote : "")
+    ToolTip.visible: hover.hovered && card.hoverText.length > 0
     ToolTip.delay: 300
-    ToolTip.text: card.errorText
+    ToolTip.text: card.hoverText
 
     Item {
         id: body
@@ -332,7 +339,8 @@ Item {
             width: card.width - 20
             visible: card.detailLine.length > 0
             text: card.detailLine
-            color: Theme.muted
+            // Over the size it was asked for: the hover says why.
+            color: card.resultMissed ? Theme.error : Theme.muted
             font.family: Theme.fontFor(text)
             font.pixelSize: 10
             font.weight: Font.DemiBold

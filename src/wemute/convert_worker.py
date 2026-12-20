@@ -74,6 +74,11 @@ def run(request: dict, reporter: Reporter) -> None:
 
         speech.run(request, reporter)
         return
+    if engine == "compress":
+        from wemute.engines import compress
+
+        compress.run(request, reporter)
+        return
     target = request["target"]
     sources = [Path(value) for value in request["sources"]]
     source = sources[0]
@@ -111,8 +116,6 @@ def run(request: dict, reporter: Reporter) -> None:
             pdf.to_docx(source, output, reporter)
         elif target == "TXT":
             pdf.to_text(source, output, reporter)
-        elif target == "Smaller PDF":
-            pdf.compress(source, output, reporter)
         else:
             pdf.render_pages(source, output, request["image_format"], stem, reporter)
     elif engine == "ebook":

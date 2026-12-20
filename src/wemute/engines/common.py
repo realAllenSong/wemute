@@ -70,6 +70,18 @@ MESSAGES = {
         "speech_decode": "无法读取这个文件里的声音",
         "speech_no_text": "文件里没有可以朗读的文字",
         "speech_unreadable": "只能朗读 TXT、Markdown、HTML、Word（.docx）和 PDF 里的文字",
+        "compress_under": "本来就在 {target} 以内，原样保留",
+        "compress_kept": "已经很精简，再压就会损失质量，原样保留",
+        "compress_lossless": "无损压缩，内容一点没变",
+        "compress_missed": "压不到 {target}，保证可用的最小是 {size}",
+        "compress_zip": "打包成了 ZIP，无损",
+        "compress_flac": "存成了无损 FLAC",
+        "compress_as": "存成了 {format}",
+        "compress_universal": "存成了哪台设备都能打开的 {format}",
+        "compress_universal_scaled": "存成了哪台设备都能打开的 {format}，并缩小到 {size}",
+        "compress_scaled": "为了装进目标大小，缩小到 {size}",
+        "compress_video_scaled": "为了装进目标大小，降到了 {height}p",
+        "compress_dpi": "页面里的图片降到 {dpi} DPI",
     },
     "en": {
         "office_failed": "LibreOffice could not convert this file",
@@ -126,6 +138,18 @@ MESSAGES = {
         "speech_decode": "Could not read the sound in this file",
         "speech_no_text": "There is no text to read in this file",
         "speech_unreadable": "Only text in TXT, Markdown, HTML, Word (.docx) and PDF files can be read aloud",
+        "compress_under": "Already under {target}; kept as is",
+        "compress_kept": "Already lean; any smaller would cost quality, so kept as is",
+        "compress_lossless": "Lossless: nothing changed but the size",
+        "compress_missed": "Couldn't reach {target}; the smallest that's still usable is {size}",
+        "compress_zip": "Packed into a ZIP, lossless",
+        "compress_flac": "Saved as lossless FLAC",
+        "compress_as": "Saved as {format}",
+        "compress_universal": "Saved as {format}, which opens on any device",
+        "compress_universal_scaled": "Saved as {format}, which opens on any device, at {size}",
+        "compress_scaled": "Resized to {size} to fit",
+        "compress_video_scaled": "Scaled to {height}p to fit",
+        "compress_dpi": "Pictures on the pages reduced to {dpi} DPI",
     },
 }
 
@@ -162,6 +186,10 @@ class Reporter:
 
     def stage(self, key: str) -> None:
         self._emit("wemute_stage=" + self.text(key))
+
+    def extension(self, value: str) -> None:
+        """The output turned out in another format (WAV → FLAC, a file → ZIP)."""
+        self._emit("wemute_extension=" + value)
 
     def note(self, key: str, **values: object) -> None:
         """A one-line result summary shown in the Done headline."""

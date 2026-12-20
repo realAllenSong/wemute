@@ -14,17 +14,19 @@ from dataclasses import dataclass
 
 from wemute.capabilities import (
     COMBINE_PDF,
+    COMPRESS,
+    COMPRESS_SIZES_KB,
     EXTRACT,
     MERGE_PDF,
     PACK_ZIP,
     PER_PAGE_JPG,
     PER_PAGE_PNG,
-    SMALLER_PDF,
     SOURCE_SUFFIXES,
+    compress_choice,
     options_for,
 )
 from wemute.domain import MediaKind, OperationKind
-from wemute.presentation import GROUP_LABELS, choice_label
+from wemute.presentation import GROUP_LABELS, choice_label, size_label
 
 Text = tuple[str, str]  # (zh, en)
 
@@ -44,6 +46,7 @@ TOOL_SECTIONS = ("convert", "image", "av", "more")
 # Submenus inside a section; "formats/<kind>" nests under "formats".
 GROUPS: dict[str, tuple[Text, str]] = {
     "pdf": (("PDF", "PDF"), "file-text"),
+    "compress": (("压缩到指定大小", "Compress to a size"), "shrink"),
     "formats": (("按格式转换", "Convert to format"), "convert"),
     "ocr": (("文字识别（OCR）", "Recognize text (OCR)"), "scan-text"),
     "scan": (("扫描矫正", "Scan & flatten"), "scan"),
@@ -164,6 +167,41 @@ def _tool(key: str) -> tuple[tuple[MediaKind, str], ...]:
 
 
 _CONVERT = ("转换", "转", "convert")
+_SHRINK = ("压缩", "变小", "减小", "缩小", "体积", "大小", "优化", "无损", "compress", "smaller", "shrink",
+           "reduce", "size", "optimize", "lossless")
+
+
+def _compress_actions() -> tuple[Action, ...]:
+    """压缩: one action for "as small as it looks" and one per common size."""
+    every = tuple((kind, COMPRESS) for kind in ALL_KINDS)
+    actions = [
+        Action(
+            "compress", "convert", ("压缩（肉眼无损）", "Make smaller"), "shrink", "neutral",
+            palette_title=("压缩文件 · 肉眼无损，尽量小", "Make files smaller with no visible loss"),
+            category=("压缩", "Make smaller"), choices=every,
+            hint=("拖入任意文件，会在不损失画质的前提下尽量变小",
+                  "drop any files to make them as small as they can be with no visible loss"),
+            keywords=_SHRINK,
+        )
+    ]
+    for kilobytes in COMPRESS_SIZES_KB:
+        label = size_label(kilobytes)
+        choice = compress_choice(kilobytes)
+        compact = label.replace(" ", "").lower()
+        actions.append(
+            Action(
+                f"compress_{compact}", "convert", (f"{label} 以内", f"Under {label}"), "shrink", "neutral",
+                group="compress",
+                palette_title=(f"压缩到 {label} 以内", f"Compress to under {label}"),
+                category=("压缩", "Make smaller"),
+                choices=tuple((kind, choice) for kind, _auto in every),
+                hint=(f"拖入任意文件，每个都会压到 {label} 以内，并尽量保持画质",
+                      f"drop any files and each comes out under {label}, looking as good as it can"),
+                keywords=(*_SHRINK, compact, compact.replace("b", ""), label.lower()),
+            )
+        )
+    return tuple(actions)
+
 
 _NAMED: tuple[Action, ...] = (
     # ── 转换 ──────────────────────────────────────────────────────────────
@@ -214,8 +252,9 @@ _NAMED: tuple[Action, ...] = (
     ),
     Action(
         "compress_pdf", "convert", ("压缩 PDF", "Make PDFs smaller"), "file-text", "pdf", group="pdf",
-        category=("PDF", "PDF"), choices=((MediaKind.PDF, SMALLER_PDF),),
-        hint=("拖入 PDF 就会压缩成更小的文件", "Drop PDFs to make them smaller"),
+        category=("PDF", "PDF"), choices=((MediaKind.PDF, COMPRESS),), in_palette=False,
+        hint=("拖入 PDF，文字不动、图片在看不出差别的前提下变小",
+              "Drop PDFs: text stays as it is, pictures shrink with no visible loss"),
         keywords=("压缩", "变小", "减小", "compress", "smaller", "shrink", "reduce"), targets=("pdf",),
     ),
     Action(
@@ -579,7 +618,14 @@ def _format_actions() -> tuple[Action, ...]:
     return tuple(actions)
 
 
-ACTIONS: tuple[Action, ...] = (*_NAMED[:9], *_format_actions(), *_NAMED[9:])
+_CONVERT_NAMED = tuple(action for action in _NAMED if action.section == "convert")
+ACTIONS: tuple[Action, ...] = (
+    _CONVERT_NAMED[0],
+    *_compress_actions(),
+    *_CONVERT_NAMED[1:],
+    *_format_actions(),
+    *(action for action in _NAMED if action.section != "convert"),
+)
 ACTION_BY_ID: dict[str, Action] = {action.id: action for action in ACTIONS}
 for _kind in FORMAT_KINDS:
     GROUPS[f"formats/{_kind.value}"] = ((GROUP_LABELS["zh"][_kind], GROUP_LABELS["en"][_kind]), "convert")

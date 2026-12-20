@@ -28,12 +28,17 @@ from wemute.capabilities import (
     DEFAULT_BY_KIND,
     apply_choice,
     combine_choices,
+    compress_choice,
+    compress_choices,
+    compress_target,
     default_target,
     display_job_choice,
     is_choice_compatible,
     is_combine,
     is_compatible,
+    is_compress,
     options_for,
+    release_output,
     set_output_tag,
     target_extension,
 )
@@ -62,6 +67,7 @@ from wemute.presentation import (
     clear_notice,
     combine_menu_label,
     component_name,
+    compress_label,
     count_phrase,
     done_title,
     format_bytes,
@@ -124,6 +130,8 @@ class _Run:
     stdout: str = ""
     cancel_requested: bool = False
     note: str = ""
+    # Set when the output turned out in another format (WAV → FLAC).
+    extension: str = ""
     # Every job feeding a combined output ("合成一个 PDF"); just ``job`` otherwise.
     members: list[JobRecord] = field(default_factory=list)
 
@@ -550,7 +558,8 @@ class JobController(QObject):
             options = options_for(kind, enabled, None if kind in MEDIA_KINDS else suffixes)
             combined = combine_choices(kind) if len(jobs) > 1 else []
             offered_tools = tools_for(kind, len(jobs))
-            if is_tool(target):
+            shrink = compress_choices(kind)
+            if is_tool(target) or is_compress(target):
                 extra = ""
             entries = _menu_entries(
                 [option for option in options if option in plain],
@@ -559,6 +568,7 @@ class JobController(QObject):
                 [option for option in options if option not in plain],
                 target,
                 language,
+                shrink,
             )
             lead, verb = sentence_words(kind, target, language)
             component = self._group_component(jobs, language)
@@ -574,7 +584,8 @@ class JobController(QObject):
                     "verb": verb,
                     "target": target,
                     "targetLabel": choice_label(target, language) if target else "",
-                    "options": [*options, *combined, *(tool.key for tool in offered_tools)],
+                    "compressKb": (compress_target(target) or 0) // 1000 if is_compress(target) else -1,
+                    "options": [*options, *combined, *(tool.key for tool in offered_tools), *shrink],
                     "entries": entries,
                     "extra": extra,
                     **component,
@@ -800,14 +811,14 @@ class JobController(QObject):
         """Use the format last chosen for this kind, unless it would be a no-op."""
         kind, suffix = descriptor.kind, descriptor.suffix.lower()
         remembered = self._preferences.get("formats", {}).get(kind.value)
-        if remembered and not is_combine(remembered) and is_compatible(kind, remembered, suffix):
+        if remembered and not is_combine(remembered) and not is_compress(remembered) and is_compatible(kind, remembered, suffix):
             if kind not in MEDIA_KINDS or target_extension(kind, remembered) != suffix:
                 return remembered
         return default_target(kind, suffix)
 
     def _remember_target(self, kind: MediaKind, choice: str) -> None:
         # A combined output is a choice for this batch, not a default for new files.
-        if choice in ACTION_BY_LABEL or is_combine(choice) or not is_compatible(kind, choice):
+        if choice in ACTION_BY_LABEL or is_combine(choice) or is_compress(choice) or not is_compatible(kind, choice):
             return
         formats = self._preferences.setdefault("formats", {})
         if formats.get(kind.value) != choice:
@@ -863,6 +874,15 @@ class JobController(QObject):
         self.model.refresh()
         self._persist()
         self.queueStateChanged.emit()
+
+    @Slot(str, int)
+    def setGroupCompressSize(self, kind_value: str, kilobytes: int) -> None:
+        """压缩到自定义大小: ``kilobytes`` 0 means as small as it looks."""
+        try:
+            kind = MediaKind(kind_value)
+        except ValueError:
+            return
+        self._apply_group_choice(kind, compress_choice(max(0, min(100_000_000, kilobytes))), remember=False)
 
     @Slot(str, str)
     def setGroupTargetFormat(self, kind_value: str, target: str) -> None:
@@ -1662,6 +1682,8 @@ class JobController(QObject):
                     self._set_stage(run, indeterminate=raw.strip() == "1")
                 elif key == "wemute_note":
                     run.note = raw.strip()
+                elif key == "wemute_extension":
+                    run.extension = raw.strip()
                 elif key in {"out_time_us", "out_time_ms"} and duration:
                     self._set_progress(run, int(raw) / (duration * 1_000_000))
                 elif key == "progress" and raw == "end":
@@ -1777,6 +1799,9 @@ class JobController(QObject):
             status = JobStatus.CANCELLED
         elif succeeded:
             try:
+                if run.extension and run.extension.startswith(".") and run.extension != plan.final_output.suffix.lower():
+                    release_output(plan.final_output)
+                    plan.final_output = plan.final_output.with_suffix(run.extension)
                 output_size = finalize_output(plan)
                 status = JobStatus.SUCCEEDED
             except Exception as exc:
@@ -2081,6 +2106,28 @@ class JobController(QObject):
         self.errorChanged.emit()
 
 
+COMPRESS_CUSTOM = "__compress_custom"
+
+
+def _compress_rows(shrink: list[str], target: str, language: str) -> list[dict[str, object]]:
+    """"肉眼无损，尽量小" and a row of sizes, with the custom size when one is set."""
+    if not shrink:
+        return []
+    auto, sizes = shrink[0], list(shrink[1:])
+    if is_compress(target) and target not in shrink and target != auto:
+        sizes.append(target)
+        sizes.sort(key=lambda choice: compress_target(choice) or 0)
+    chips = [
+        {"key": choice, "label": compress_label(choice, language, menu=True), "checked": choice == target}
+        for choice in sizes
+    ]
+    chips.append({"key": COMPRESS_CUSTOM, "label": "自定义…" if language == "zh" else "Custom…", "checked": False})
+    return [
+        {"key": auto, "label": compress_label(auto, language, menu=True), "checked": auto == target, "icon": "shrink"},
+        {"key": sizes[0], "grid": chips},
+    ]
+
+
 def _menu_entries(
     formats: list[str],
     combined: list[str],
@@ -2088,6 +2135,7 @@ def _menu_entries(
     ai: list[str],
     target: str,
     language: str,
+    shrink: list[str] | None = None,
 ) -> list[dict[str, object]]:
     """Pill menu rows, in titled sections and two columns once tools join the formats."""
     format_rows: list[dict[str, object]] = [
@@ -2107,6 +2155,7 @@ def _menu_entries(
             for option in combined
         )
     sections: list[tuple[str, list[dict[str, object]]]] = [("formats", format_rows)]
+    sections.append(("compress", _compress_rows(shrink or [], target, language)))
     for section in (RECOGNIZE, PHOTO, SPEECH):
         rows: list[dict[str, object]] = []
         families: dict[str, dict[str, object]] = {}
@@ -2156,8 +2205,25 @@ def _menu_entries(
             ],
         }
         present["formats"] = [grid, *present["formats"][len(formats):]]
+    def height(names: tuple[str, ...]) -> float:
+        # Rows as drawn: a header, each row, a chip grid by its wrapped lines.
+        total = 0.0
+        for name in names:
+            rows = present.get(name)
+            if rows:
+                total += 0.8 + sum(
+                    -(-len(row["grid"]) // 5) * 0.9 if row.get("grid") else 1.0 for row in rows
+                )
+        return total
+
+    left, right = ["formats", PHOTO], [RECOGNIZE, SPEECH, "ai"]
+    # 压缩 joins the shorter column, so neither runs off the window.
+    if height(tuple(left)) <= height(tuple(right)):
+        left.insert(1, "compress")
+    else:
+        right.append("compress")
     entries: list[dict[str, object]] = []
-    for column in (("formats", PHOTO), (RECOGNIZE, SPEECH, "ai")):
+    for column in (tuple(left), tuple(right)):
         names = [name for name in column if name in present]
         if not names:
             continue
