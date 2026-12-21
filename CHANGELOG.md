@@ -2,6 +2,14 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.1
+
+- Search tools (⌘K) lists the convert tools first again and Make smaller after
+  them. In 0.9.0 compressing was at the top, so one Enter could make the next
+  drop compress instead of convert.
+- Searching "compress" or "smaller" now puts "smallest with no visible loss"
+  first.
+
 ## v0.9.0
 
 - **Make smaller.** Every kind of file now has a Make smaller section: "smallest
