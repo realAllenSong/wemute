@@ -62,6 +62,19 @@ feed; rollback is performed as a fix-forward release of the last known-good
 source with a higher build number, because secure clients correctly reject
 downgrades.
 
+Mirrors. A Worker copies each release's `Wemute.dmg` and zip to R2
+(`https://dl.entropinia.com/wemute/latest.json`). `.github/workflows/modelscope.yml`
+(`tools/mirror_modelscope.py`) copies them to the ModelScope repo
+`oulasong/Wemute-Releases` when a release is published, and again every hour until it
+has. It needs the `MODELSCOPE_TOKEN` secret. From the release's `appcast.xml` it also
+writes `appcast.xml` (downloads on ModelScope) and `appcast-r2.xml` (downloads on R2)
+there. Only the enclosure URLs change, so every item keeps its EdDSA signature.
+The website's download button uses ModelScope then R2 in mainland China, R2 elsewhere,
+and GitHub when a mirror does not answer. In the app, Macs in a mainland China time
+zone (or with `WEMUTE_REGION=cn`; `WEMUTE_REGION=global` turns it off) read those two
+feeds before the Info.plist feed (`src/wemute/update_feeds.py`). Sparkle still checks
+every download against `SUPublicEDKey`. Other Macs read only the Info.plist feed.
+
 For an emergency rollback, rebuild the last known-good source with a higher
 `WEMUTE_BUILD_NUMBER` (for example `2026081901`) while keeping the user-facing
 version intentional. Sparkle then treats it as a forward, signed recovery
