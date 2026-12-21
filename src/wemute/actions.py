@@ -177,11 +177,13 @@ def _compress_actions() -> tuple[Action, ...]:
     actions = [
         Action(
             "compress", "convert", ("压缩（肉眼无损）", "Make smaller"), "shrink", "neutral",
-            palette_title=("压缩文件 · 肉眼无损，尽量小", "Make files smaller with no visible loss"),
+            palette_title=("压缩文件 · 肉眼无损，尽量小", "Make smaller · compress with no visible loss"),
             category=("压缩", "Make smaller"), choices=every,
             hint=("拖入任意文件，会在不损失画质的前提下尽量变小",
                   "drop any files to make them as small as they can be with no visible loss"),
             keywords=_SHRINK,
+            # A plain "压缩" means this one, ahead of the shorter size titles.
+            targets=("压缩", "compress", "smaller", "shrink"),
         )
     ]
     for kilobytes in COMPRESS_SIZES_KB:
@@ -619,10 +621,12 @@ def _format_actions() -> tuple[Action, ...]:
 
 
 _CONVERT_NAMED = tuple(action for action in _NAMED if action.section == "convert")
+# Converting is what a drop does by default, so its tools come first; 压缩 is
+# one choice among them, after them (first in the list, it was one Enter in an
+# empty ⌘K away from making the next drop compress instead of convert).
 ACTIONS: tuple[Action, ...] = (
-    _CONVERT_NAMED[0],
+    *_CONVERT_NAMED,
     *_compress_actions(),
-    *_CONVERT_NAMED[1:],
     *_format_actions(),
     *(action for action in _NAMED if action.section != "convert"),
 )

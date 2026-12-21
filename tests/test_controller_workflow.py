@@ -120,3 +120,24 @@ def test_remove_job_moves_selection_to_a_neighbour(tmp_path: Path) -> None:
     assert [job.id for job in controller.model.jobs] == ["a", "c"]
     assert controller.model.find("c").selected
     controller.shutdown()
+
+
+def test_a_drop_converts_by_default_even_after_compressing(tmp_path: Path) -> None:
+    """压缩 is chosen per batch; the next drop is a plain conversion again."""
+    from wemute.capabilities import compress_choice, is_compress
+
+    _app()
+    first, second = tmp_path / "a.jpg", tmp_path / "b.png"
+    Image.new("RGB", (40, 30), "teal").save(first)
+    Image.new("RGB", (40, 30), "teal").save(second)
+    controller = JobController(QueueModel([]), QueueStore(tmp_path / "queue.json"))
+    controller.add_paths([str(first)])
+    wait_until(lambda: len(controller.model.jobs) == 1)
+    assert not is_compress(controller.model.jobs[0].target_format)
+    controller.setGroupCompressSize("image", 500)
+    assert controller.model.jobs[0].target_format == compress_choice(500)
+    controller.clearWithUndo()
+    controller.add_paths([str(second)])
+    wait_until(lambda: len(controller.model.jobs) == 1)
+    assert not is_compress(controller.model.jobs[0].target_format)
+    controller.shutdown()

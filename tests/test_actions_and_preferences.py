@@ -25,6 +25,20 @@ def test_palette_finds_actions_in_both_languages() -> None:
     assert search("heic", "en", EVERYTHING)
 
 
+def test_empty_palette_leads_with_converting_not_compressing() -> None:
+    # One Enter in an empty ⌘K arms the first tool for the next drop: that must
+    # never quietly turn a drop into 压缩.
+    for language in ("zh", "en"):
+        first = search("", language, EVERYTHING)[0]
+        assert not first.id.startswith("compress"), first.id
+
+
+def test_plain_compress_search_means_no_visible_loss() -> None:
+    for query, language in (("压缩", "zh"), ("compress", "en"), ("smaller", "en")):
+        assert search(query, language, EVERYTHING)[0].id == "compress", query
+    assert search("压缩 2mb", "zh", EVERYTHING)[0].id == "compress_2mb"
+
+
 def test_palette_hides_actions_this_mac_cannot_offer() -> None:
     no_vision = availability(set(), vision=False, updater=False)
     hidden = {action.id for action in ACTIONS if no_vision(action) == "hidden"}
