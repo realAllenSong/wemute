@@ -150,6 +150,17 @@ export const test = base.extend<{ consoleErrors: string[] }>({
         if (message.type() === "error") errors.push(`console.error: ${message.text()}`);
       });
       page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+      // The Mac download mirrors (MacPromo.astro) only allow the real site's origin, so
+      // tests get an empty manifest: the GitHub link stays, whatever the machine's time
+      // zone. mac-download.spec.ts routes them itself (later routes take precedence).
+      for (const manifest of [
+        "https://dl.entropinia.com/wemute/latest.json",
+        "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/latest.json",
+      ]) {
+        await page.route(manifest, (route) =>
+          route.fulfill({ status: 200, headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body: "{}" }),
+        );
+      }
       // Serve the pinned FFmpeg core from a local copy (set E2E_LIVE_CDN=1 to use jsDelivr).
       if (!process.env.E2E_LIVE_CDN) {
         await page.route(`${FFMPEG_CORE_BASE}/*`, async (route) => {

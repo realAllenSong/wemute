@@ -30,17 +30,48 @@ const strings = ui(locale);
 </section>
 
 <script>
-  // Download buttons: the mirror's latest DMG; GitHub stays if the mirror can't be reached.
-  fetch("https://dl.entropinia.com/wemute/latest.json", { cache: "no-store" })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => {
-      if (!j || !j.assets) return;
-      const name = Object.keys(j.assets).find((k) => /^Wemute\.dmg$/.test(k));
-      const url = name ? j.assets[name].url : null;
-      if (typeof url !== "string" || url.indexOf("https://dl.entropinia.com/") !== 0) return;
-      document.querySelectorAll<HTMLAnchorElement>("a[data-dl]").forEach((a) => { a.href = url; });
-    })
-    .catch(() => {});
+  // Download links: mainland China (by time zone) gets ModelScope's in-China CDN first,
+  // everyone else R2 (dl.entropinia.com). A source counts only if its latest.json answers
+  // within 5 s and lists Wemute.dmg with a sha256 on that same host; otherwise the next
+  // one, and the GitHub link in the HTML stays as the last resort.
+  (() => {
+    let tz = "";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {}
+    const inChina = /^(Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)|PRC)$/.test(tz);
+    const r2 = { json: "https://dl.entropinia.com/wemute/latest.json", host: "https://dl.entropinia.com/wemute/" };
+    const ms = {
+      json: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/latest.json",
+      host: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/",
+    };
+    const order = inChina ? [ms, r2] : [r2];
+
+    const dmgUrl = async (src: { json: string; host: string }): Promise<string | null> => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 5000);
+      try {
+        const r = await fetch(src.json, { cache: "no-store", signal: ctl.signal });
+        const j = r.ok ? await r.json() : null;
+        const a = j && j.assets && j.assets["Wemute.dmg"];
+        const url = a && a.sha256 ? a.url : null;
+        return typeof url === "string" && url.indexOf(src.host) === 0 ? url : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    (async () => {
+      for (const src of order) {
+        const url = await dmgUrl(src);
+        if (!url) continue;
+        document.querySelectorAll<HTMLAnchorElement>("a[data-dl]").forEach((a) => { a.href = url; });
+        return;
+      }
+    })();
+  })();
 
   // GitHub serves the DMG as an attachment, so the page stays put; say what happens next.
   for (const link of document.querySelectorAll<HTMLAnchorElement>("[data-mac-download]")) {

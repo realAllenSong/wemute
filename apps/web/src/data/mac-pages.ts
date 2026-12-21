@@ -114,7 +114,7 @@ export const MAC_PAGES: MacPage[] = [
       },
       {
         q: text("Where do I get it?", "在哪里下载？"),
-        a: text("From the latest GitHub release. The download is a DMG signed and notarized by Apple. The source code is on GitHub at realAllenSong/wemute.", "从 GitHub 最新版本下载，安装包是经过 Apple 签名和公证的 DMG。源代码在 GitHub 的 realAllenSong/wemute。"),
+        a: text("Click Download for Mac. Downloads come from our mirrors (ModelScope in mainland China, dl.entropinia.com elsewhere), with GitHub Releases as backup. The download is a DMG signed and notarized by Apple. The source code is on GitHub at realAllenSong/wemute.", "点「下载 Mac 版」。下载走镜像：国内用魔搭，其他地区用 dl.entropinia.com；GitHub Releases 作为备用。安装包是经过 Apple 签名和公证的 DMG。源代码在 GitHub 的 realAllenSong/wemute。"),
       },
     ],
   },

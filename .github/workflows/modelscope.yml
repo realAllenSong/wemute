@@ -1,0 +1,53 @@
+name: Mirror release to ModelScope
+
+# Mainland China downloads (website and in-app updates) come from ModelScope's CDN.
+# See tools/mirror_modelscope.py and src/wemute/update_feeds.py.
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: "40 * * * *"   # catches releases published while a run failed
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (default: latest)"
+        required: false
+      force:
+        description: "Upload even if already mirrored"
+        type: boolean
+        default: false
+
+concurrency:
+  group: modelscope-mirror
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Mirror
+        env:
+          MODELSCOPE_TOKEN: ${{ secrets.MODELSCOPE_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+          FORCE: ${{ inputs.force }}
+        run: |
+          if [ -z "$MODELSCOPE_TOKEN" ]; then
+            echo "::warning::MODELSCOPE_TOKEN is not set; skipping the ModelScope mirror."
+            exit 0
+          fi
+          pip install --quiet modelscope
+          args=(--github realAllenSong/wemute --modelscope oulasong/Wemute-Releases
+                --assets '^(Wemute\.dmg|Wemute-.+-macos-arm64\.zip)$'
+                --appcast appcast.xml --r2 https://dl.entropinia.com/wemute)
+          [ -n "$TAG" ] && args+=(--tag "$TAG")
+          [ "$FORCE" = "true" ] && args+=(--force)
+          python tools/mirror_modelscope.py "${args[@]}"
