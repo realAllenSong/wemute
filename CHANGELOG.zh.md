@@ -2,6 +2,11 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.9.2
+
+- 在中国大陆更新不再依赖 GitHub。Mac 的时区设在中国大陆时，Wemute 先到魔搭（ModelScope）找更新，再试 dl.entropinia.com，最后才是 GitHub。无论哪台服务器发来的更新，安装前都要通过 Wemute 的签名校验。设 `WEMUTE_REGION=cn` 在任何地方都能打开，设 `WEMUTE_REGION=global` 关掉。
+- 官网的下载按钮在中国大陆也按这个顺序。
+
 ## v0.9.1
 
 - 搜索工具（⌘K）里转换类工具重新排在前面，压缩排在它们后面。0.9.0 把压缩放在了最上面，一按回车，下一次拖入的文件就会被压缩而不是转换。

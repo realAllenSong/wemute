@@ -2,6 +2,15 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.2
+
+- Updates in mainland China no longer depend on GitHub. On a Mac set to a mainland
+  China time zone, Wemute looks for updates on ModelScope first, then on
+  dl.entropinia.com, then on GitHub. Whichever server sends an update, it is
+  checked against Wemute's signing key before it installs.
+  `WEMUTE_REGION=cn` turns this on anywhere, `WEMUTE_REGION=global` turns it off.
+- The download button on the website uses the same order in mainland China.
+
 ## v0.9.1
 
 - Search tools (⌘K) lists the convert tools first again and Make smaller after
