@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ctypes
+import os
 import platform
 import plistlib
 import sys
@@ -10,6 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Qt, QTimer, Signal, Slot
 
+from wemute import __version__, rollback
 from wemute.update_feeds import FeedChooser
 
 # Delegate instances (by pointer) -> their SparkleUpdater, for the Objective-C callbacks.
@@ -20,6 +22,9 @@ _FEED_IMP_TYPE = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_voi
 _ABORT_IMP_TYPE = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
 _INSTALL_IMP_TYPE = ctypes.CFUNCTYPE(
     ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p
+)
+_PROCEED_IMP_TYPE = ctypes.CFUNCTYPE(
+    ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p
 )
 
 # A quiet check this long after launch, then every few hours while Wemute stays open (as ASMO does).
@@ -82,7 +87,20 @@ def _will_install_on_quit(delegate: int, _selector: int, _updater: int, item: in
         return False
 
 
+def _should_proceed(delegate: int, _selector: int, _updater: int, item: int, _check: int, error: int) -> bool:
+    """-[SPUUpdaterDelegate updater:shouldProceedWithUpdate:updateCheck:error:]
+
+    NO for a version that did not open on this Mac and was put back (wemute.rollback)."""
+    owner = _OWNERS.get(int(delegate or 0))
+    try:
+        return owner._should_proceed(int(item or 0), int(error or 0)) if owner else True
+    except Exception as failure:  # noqa: BLE001 - never raise into Objective-C
+        print(f"[Updater] proceed callback failed: {failure}")
+        return True
+
+
 _FEED_IMP = _FEED_IMP_TYPE(_feed_url_string)
+_PROCEED_IMP = _PROCEED_IMP_TYPE(_should_proceed)
 _ABORT_IMP = _ABORT_IMP_TYPE(_did_abort)
 _INSTALL_IMP = _INSTALL_IMP_TYPE(_will_install_on_quit)
 
@@ -103,7 +121,7 @@ class SparkleUpdater(QObject):
     _probed = Signal()
     stateChanged = Signal()
 
-    def __init__(self, feeds: FeedChooser | None = None) -> None:
+    def __init__(self, feeds: FeedChooser | None = None, *, enabled: bool = True) -> None:
         super().__init__()
         self._controller: int | None = None
         self._delegate: int | None = None
@@ -118,11 +136,13 @@ class SparkleUpdater(QObject):
         self._install_block: int | None = None
         self._restarting = False
         self._busy: Callable[[], bool] = lambda: False
+        self._keeping: threading.Thread | None = None
+        self._watching = False
         self._probed.connect(self._start_after_probe, Qt.ConnectionType.QueuedConnection)
         self._timer = QTimer(self)
         self._timer.setInterval(CHECK_EVERY_MS)
         self._timer.timeout.connect(self._check_in_background)
-        self._available = self._start()
+        self._available = self._start() if enabled else False
 
     @staticmethod
     def _contents_root() -> Path | None:
@@ -240,6 +260,12 @@ class SparkleUpdater(QObject):
             ctypes.cast(_INSTALL_IMP, ctypes.c_void_p),
             b"B@:@@@?",
         )
+        objc.class_addMethod(
+            new_class,
+            self._selector(b"updater:shouldProceedWithUpdate:updateCheck:error:"),
+            ctypes.cast(_PROCEED_IMP, ctypes.c_void_p),
+            b"B@:@@q^@",
+        )
         objc.objc_registerClassPair(new_class)
         return int(new_class)
 
@@ -330,12 +356,39 @@ class SparkleUpdater(QObject):
 
     # Restart to Update -----------------------------------------------------------------
 
+    def _item_version(self, item: int) -> str:
+        if not item:
+            return ""
+        text = self._send(item, b"displayVersionString")
+        raw = self._send(text, b"UTF8String", restype=ctypes.c_char_p) if text else b""
+        return (raw or b"").decode("utf-8", "replace")
+
+    def _should_proceed(self, item: int, error: int) -> bool:
+        version = self._item_version(item)
+        if not version or version not in rollback.skipped_versions():
+            return True
+        print(f"[Updater] {version} did not open on this Mac before; waiting for a newer version")
+        if error and self._objc:
+            info = self._send(
+                self._objc.objc_getClass(b"NSDictionary"),
+                b"dictionaryWithObject:forKey:",
+                self._ns_string(f"Wemute {version} did not open on this Mac; a newer version will be installed."),
+                self._ns_string("NSLocalizedDescription"),
+                argtypes=(ctypes.c_void_p, ctypes.c_void_p),
+            )
+            failure = self._send(
+                self._objc.objc_getClass(b"NSError"),
+                b"errorWithDomain:code:userInfo:",
+                self._ns_string("Wemute"),
+                1,
+                info,
+                argtypes=(ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p),
+            )
+            ctypes.c_void_p.from_address(error).value = failure
+        return False
+
     def _will_install_on_quit(self, item: int, block: int) -> bool:
-        version = ""
-        if item:
-            text = self._send(item, b"displayVersionString")
-            raw = self._send(text, b"UTF8String", restype=ctypes.c_char_p) if text else b""
-            version = (raw or b"").decode("utf-8", "replace")
+        version = self._item_version(item)
         if self._install_block:
             _block_runtime()._Block_release(self._install_block)
             self._install_block = None
@@ -343,8 +396,27 @@ class SparkleUpdater(QObject):
             self._install_block = int(_block_runtime()._Block_copy(block) or 0) or None
         self._ready_version = version or "?"
         print(f"[Updater] {self._ready_version} downloaded; installs on restart or quit")
+        self._keep_previous()
         self.stateChanged.emit()
         return True
+
+    # Rollback (wemute.rollback) -------------------------------------------------------
+
+    def _keep_previous(self) -> None:
+        """Copies this version aside in the background, for the watcher to put back."""
+        bundle = rollback.running_bundle()
+        if bundle is None or (self._keeping and self._keeping.is_alive()):
+            return
+        self._keeping = threading.Thread(target=self._keep_and_watch, args=(bundle,), name="wemute-rollback", daemon=True)
+        self._keeping.start()
+
+    def _keep_and_watch(self, bundle: Path) -> None:
+        if self._watching:
+            return  # a newer update replaced the waiting one: the watcher already runs
+        if rollback.keep_previous(bundle, __version__) and rollback.watch(bundle, __version__, os.getpid()):
+            self._watching = True
+        else:
+            print("[Updater] no copy of this version to go back to; the update installs anyway")
 
     def set_busy_check(self, busy: Callable[[], bool]) -> None:
         """Whether files are converting (or models installing): no restart then."""
@@ -373,6 +445,9 @@ class SparkleUpdater(QObject):
             return False  # a QA preview, or Sparkle took the update back
         self._restarting = True
         self.stateChanged.emit()
+        if self._keeping:
+            self._keeping.join(timeout=120)  # the copy to go back to is ready first
+        rollback.mark_restarting()
         block, self._install_block = self._install_block, None
         _call_block(block)
         _block_runtime()._Block_release(block)

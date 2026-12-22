@@ -29,6 +29,9 @@ Sheet {
 
     contentItem: ColumnLayout {
         spacing: 0
+        // Return or Enter is the same as OK (a Popup itself takes no Keys).
+        Keys.onReturnPressed: sheet.close()
+        Keys.onEnterPressed: sheet.close()
 
         Text {
             Layout.fillWidth: true
@@ -101,16 +104,12 @@ Sheet {
             WButton {
                 kind: "primary"
                 text: sheet.tr("ok")
-                implicitWidth: Math.max(76, implicitWidth)
+                Layout.minimumWidth: 76
                 onClicked: sheet.close()
-                Keys.onReturnPressed: sheet.close()
-                Component.onCompleted: forceActiveFocus()
             }
         }
     }
 
     onOpened: okFocus.restart()
     Timer { id: okFocus; interval: 0; onTriggered: sheet.contentItem.forceActiveFocus() }
-    Keys.onReturnPressed: sheet.close()
-    Keys.onEnterPressed: sheet.close()
 }

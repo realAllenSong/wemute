@@ -85,6 +85,16 @@ installs and reopens; not clicked, it installs when Wemute quits. It waits while
 are converting or a model is installing. Settings ▸ General ▸ Check now still shows
 Sparkle's own window.
 
+Rollback (`src/wemute/rollback.py`). When an update is ready Wemute clones itself into
+its data folder (`rollback/`, an APFS clone). Just before Sparkle installs,
+`assets/rollback-watch.sh` starts in its own session; once the new version is in place it
+starts it with `--startup-check` (offscreen, updates off, empty data folders). If that
+fails twice it puts the copy back, reopens Wemute if it was restarting, and writes the
+version to `rollback/skipped-versions`, which the updater then passes over until a newer
+version comes. Its log is `rollback/watch.log`. Keep `--startup-check` in every version.
+A bad release is still yanked (pre-release or delete the assets, point the mirrors back)
+and fixed forward.
+
 What's new. Every release gets a short `### Highlights` part in `CHANGELOG.md` and
 `### 亮点` in `CHANGELOG.zh.md`: two to four lines a person would care about, in plain
 words. `scripts/whats-new.py` turns them into `src/wemute/assets/whats_new.json`

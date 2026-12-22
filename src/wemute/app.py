@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QFileOpenEvent
+from PySide6.QtGui import QFileOpenEvent, QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 from PySide6.QtWidgets import QApplication
@@ -88,6 +88,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="wemute")
     parser.add_argument("paths", nargs="*", help="Files or folders to add on launch")
     parser.add_argument("--smoke-test", action="store_true", help="Load QML and exit")
+    # After an update, wemute.rollback starts the new version this way to see that it opens:
+    # offscreen, without updates, with the data folders it is given. Keep it in every version.
+    parser.add_argument("--startup-check", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--demo-dir", type=Path, help="Load a fixed visual QA queue")
     parser.add_argument("--screenshot", type=Path, help="Save the rendered app window")
     parser.add_argument("--screenshot-delay", type=int, default=2200, help=argparse.SUPPRESS)
@@ -139,7 +142,8 @@ def _demo_descriptors(directory: Path) -> list:
 
 def _hide_native_title(window: QObject) -> None:
     """The window draws its own centred title under the transparent title bar."""
-    if sys.platform != "darwin":
+    # winId() is an NSView only on Cocoa; offscreen (the after-update start check) it is not.
+    if sys.platform != "darwin" or QGuiApplication.platformName() != "cocoa":
         return
     try:
         import ctypes
@@ -266,6 +270,9 @@ def main(argv: list[str] | None = None) -> int:
 
         return cli_main(raw[1:])
     arguments = build_parser().parse_args(argv)
+    if arguments.startup_check:
+        arguments.smoke_test = True
+        os.environ["QT_QPA_PLATFORM"] = "offscreen"
     if arguments.image_worker:
         if len(arguments.paths) not in {3, 4}:
             return 2
@@ -320,7 +327,7 @@ def main(argv: list[str] | None = None) -> int:
     controller = JobController(model, packages=packages, components=component_controller)
     ai_model_controller = AIModelController(packages, model.set_enabled_ai_actions)
     app_info_controller = AppInfoController()
-    updater_controller = SparkleUpdater()
+    updater_controller = SparkleUpdater(enabled=not arguments.startup_check)
     if arguments.require_updater and not updater_controller.available:
         updater_controller.shutdown()
         ai_model_controller.shutdown()
@@ -500,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     def capture_and_maybe_quit() -> None:
-        if arguments.smoke_test and native_menu is not None:
+        if arguments.smoke_test and native_menu is not None and QGuiApplication.platformName() == "cocoa":
             titles = _native_menu_titles()
             if arguments.dump_menu:
                 print("menu bar:", " · ".join(titles), flush=True)
@@ -518,6 +525,9 @@ def main(argv: list[str] | None = None) -> int:
             if not image.save(str(arguments.screenshot)):
                 QCoreApplication.exit(3)
                 return
+        if arguments.startup_check and os.environ.get("WEMUTE_STARTUP_CHECK_RESULT"):
+            # The window loaded: the after-update check (wemute.rollback) reads this.
+            Path(os.environ["WEMUTE_STARTUP_CHECK_RESULT"]).write_text(__version__ + "\n", encoding="utf-8")
         if arguments.screenshot or arguments.smoke_test:
             if settings_window is not None:
                 settings_window.setProperty("visible", False)

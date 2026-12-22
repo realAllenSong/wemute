@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import QCoreApplication
 
+from wemute import rollback
 from wemute.update_feeds import CHINA_FEEDS, MS_RELEASES, FeedChooser
 from wemute.updater import SparkleUpdater
 
@@ -136,10 +137,11 @@ _DISPLAY_IMP_TYPE = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_
 
 
 @pytest.mark.skipif(platform.system() != "Darwin" or _sparkle_binary() is None, reason="needs Sparkle.framework")
-def test_downloaded_update_waits_for_restart_and_never_restarts_while_busy() -> None:
+def test_downloaded_update_waits_for_restart_and_never_restarts_while_busy(tmp_path: Path, monkeypatch) -> None:
     """Sparkle hands over an update ready to install: Wemute shows 「重启以更新」, refuses while
     files are converting, and on click runs Sparkle's own immediate-install block."""
     QCoreApplication.instance() or QCoreApplication([])
+    monkeypatch.setattr(rollback, "STATE_DIR", tmp_path)
     ctypes.CDLL(str(_sparkle_binary()), mode=ctypes.RTLD_GLOBAL)
     updater = SparkleUpdater.__new__(SparkleUpdater)
     SparkleUpdater.__init__(updater, FeedChooser(()))  # outside China
@@ -204,6 +206,26 @@ def test_downloaded_update_waits_for_restart_and_never_restarts_while_busy() -> 
     # No background check runs once an update is waiting.
     updater._check_in_background()
     assert updater._send(sparkle, b"sessionInProgress", restype=ctypes.c_bool) is False
+
+    # A version that was put back because it did not open is passed over (wemute.rollback).
+    error = ctypes.c_void_p(0)
+
+    def proceed() -> bool:
+        return updater._send(
+            updater._delegate,
+            b"updater:shouldProceedWithUpdate:updateCheck:error:",
+            sparkle,
+            item,
+            2,  # SPUUpdateCheckUpdatesInBackground
+            ctypes.addressof(error),
+            argtypes=(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long, ctypes.c_void_p),
+            restype=ctypes.c_bool,
+        )
+
+    assert proceed() is True and not error.value
+    (tmp_path / "skipped-versions").write_text("0.9.8\n0.9.9\n")
+    assert proceed() is False and error.value
+    assert updater._error_details(error.value) == ("Wemute", 1)
     updater.shutdown()
 
 
