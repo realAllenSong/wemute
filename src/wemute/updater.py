@@ -5,6 +5,7 @@ import platform
 import plistlib
 import sys
 import threading
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Property, QObject, Qt, QTimer, Signal, Slot
@@ -17,6 +18,35 @@ _DELEGATE_CLASS_NAME = b"WemuteSparkleFeedDelegate"
 
 _FEED_IMP_TYPE = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
 _ABORT_IMP_TYPE = ctypes.CFUNCTYPE(None, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
+_INSTALL_IMP_TYPE = ctypes.CFUNCTYPE(
+    ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p
+)
+
+# A quiet check this long after launch, then every few hours while Wemute stays open (as ASMO does).
+FIRST_CHECK_MS = 8_000
+CHECK_EVERY_MS = 4 * 60 * 60 * 1000
+# Sparkle checks by itself at launch when its own interval has passed; a second check
+# right after would download the same update twice.
+RECENT_CHECK_S = 10 * 60
+
+_blocks: ctypes.CDLL | None = None
+
+
+def _block_runtime() -> ctypes.CDLL:
+    global _blocks
+    if _blocks is None:
+        _blocks = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+        _blocks._Block_copy.argtypes = [ctypes.c_void_p]
+        _blocks._Block_copy.restype = ctypes.c_void_p
+        _blocks._Block_release.argtypes = [ctypes.c_void_p]
+        _blocks._Block_release.restype = None
+    return _blocks
+
+
+def _call_block(block: int) -> None:
+    """Runs a ``void (^)(void)`` block: its function pointer sits after isa, flags and reserved."""
+    invoke = ctypes.c_void_p.from_address(block + 16).value
+    ctypes.CFUNCTYPE(None, ctypes.c_void_p)(invoke)(block)
 
 
 def _feed_url_string(delegate: int, _selector: int, _updater: int) -> int | None:
@@ -39,19 +69,39 @@ def _did_abort(delegate: int, _selector: int, _updater: int, error: int) -> None
         print(f"[Updater] abort callback failed: {failure}")
 
 
+def _will_install_on_quit(delegate: int, _selector: int, _updater: int, item: int, block: int) -> bool:
+    """-[SPUUpdaterDelegate updater:willInstallUpdateOnQuit:immediateInstallationBlock:]
+
+    The update is downloaded and checked; YES: Wemute shows 「重启以更新」 instead of Sparkle's
+    alert (it still installs when Wemute quits)."""
+    owner = _OWNERS.get(int(delegate or 0))
+    try:
+        return owner._will_install_on_quit(int(item or 0), int(block or 0)) if owner else False
+    except Exception as error:  # noqa: BLE001 - never raise into Objective-C
+        print(f"[Updater] install-on-quit callback failed: {error}")
+        return False
+
+
 _FEED_IMP = _FEED_IMP_TYPE(_feed_url_string)
 _ABORT_IMP = _ABORT_IMP_TYPE(_did_abort)
+_INSTALL_IMP = _INSTALL_IMP_TYPE(_will_install_on_quit)
 
 
 class SparkleUpdater(QObject):
     """Small Objective-C bridge to Sparkle without a PyObjC runtime dependency.
 
-    Outside mainland China Sparkle runs exactly as configured in Info.plist. In mainland
-    China (wemute.update_feeds) a delegate hands Sparkle the ModelScope copy of the
-    appcast first; the updater starts once a quick probe has picked a feed that answers.
+    Updates the way ASMO does: a quiet check 8 s after launch and every 4 hours, the new
+    version downloaded and checked (EdDSA) in the background, then a small 「重启以更新」
+    in the title bar. Clicked, it installs and reopens at once; not clicked, it installs
+    when Wemute quits. No "update now?" alert. Never while files are converting.
+
+    Outside mainland China Sparkle reads the feed in Info.plist. In mainland China
+    (wemute.update_feeds) the delegate hands Sparkle the ModelScope copy of the appcast
+    first; the updater starts once a quick probe has picked a feed that answers.
     """
 
     _probed = Signal()
+    stateChanged = Signal()
 
     def __init__(self, feeds: FeedChooser | None = None) -> None:
         super().__init__()
@@ -64,7 +114,14 @@ class SparkleUpdater(QObject):
         self._feeds = feeds if feeds is not None else FeedChooser.for_this_mac()
         self._started = False
         self._check_pending = False
+        self._ready_version = ""
+        self._install_block: int | None = None
+        self._restarting = False
+        self._busy: Callable[[], bool] = lambda: False
         self._probed.connect(self._start_after_probe, Qt.ConnectionType.QueuedConnection)
+        self._timer = QTimer(self)
+        self._timer.setInterval(CHECK_EVERY_MS)
+        self._timer.timeout.connect(self._check_in_background)
         self._available = self._start()
 
     @staticmethod
@@ -108,13 +165,13 @@ class SparkleUpdater(QObject):
         controller_class = self._objc.objc_getClass(b"SPUStandardUpdaterController")
         if not controller_class:
             return False
-        delegate = self._create_delegate() if self._feeds.active else None
+        delegate = self._create_delegate()
         allocated = self._send(controller_class, b"alloc")
-        # Outside mainland China: started at once with no delegate, as before.
+        # Outside mainland China it starts at once; in mainland China after the feed probe.
         self._controller = self._send(
             allocated,
             b"initWithStartingUpdater:updaterDelegate:userDriverDelegate:",
-            delegate is None,
+            not self._feeds.active,
             delegate,
             None,
             argtypes=(ctypes.c_bool, ctypes.c_void_p, ctypes.c_void_p),
@@ -122,11 +179,21 @@ class SparkleUpdater(QObject):
         if not self._controller:
             self._drop_delegate()
             return False
-        if delegate is None:
-            self._started = True
-        else:
+        if self._feeds.active:
             threading.Thread(target=self._probe, name="wemute-update-feed", daemon=True).start()
+        else:
+            self._on_started()
         return True
+
+    def _on_started(self) -> None:
+        """Updates download and install by themselves; checks are quiet and regular."""
+        self._started = True
+        updater = self._send(self._controller, b"updater") if self._controller else 0
+        if updater:
+            self._send(updater, b"setAutomaticallyChecksForUpdates:", True, argtypes=(ctypes.c_bool,), restype=None)
+            self._send(updater, b"setAutomaticallyDownloadsUpdates:", True, argtypes=(ctypes.c_bool,), restype=None)
+        QTimer.singleShot(FIRST_CHECK_MS, self._check_in_background)
+        self._timer.start()
 
     # Objective-C plumbing -------------------------------------------------------------
 
@@ -166,6 +233,12 @@ class SparkleUpdater(QObject):
         )
         objc.class_addMethod(
             new_class, self._selector(b"updater:didAbortWithError:"), ctypes.cast(_ABORT_IMP, ctypes.c_void_p), b"v@:@@"
+        )
+        objc.class_addMethod(
+            new_class,
+            self._selector(b"updater:willInstallUpdateOnQuit:immediateInstallationBlock:"),
+            ctypes.cast(_INSTALL_IMP, ctypes.c_void_p),
+            b"B@:@@@?",
         )
         objc.objc_registerClassPair(new_class)
         return int(new_class)
@@ -225,7 +298,7 @@ class SparkleUpdater(QObject):
         if not self._controller or self._started:
             return
         self._send(self._controller, b"startUpdater", restype=None)
-        self._started = True
+        self._on_started()
         if self._check_pending:
             self._check_pending = False
             self.checkForUpdates()
@@ -236,14 +309,74 @@ class SparkleUpdater(QObject):
             return
         print(f"[Updater] {domain} {code}; next feed: {self._feeds.current() or 'Info.plist (GitHub)'}")
         # Try the next source once the failed session has wound down.
-        QTimer.singleShot(2000, self._check_in_background)
+        QTimer.singleShot(2000, lambda: self._check_in_background(force=True))
 
-    def _check_in_background(self) -> None:
-        if not self._controller or not self._started:
+    def _check_in_background(self, force: bool = False) -> None:
+        if not self._controller or not self._started or self._ready_version:
             return
         updater = self._send(self._controller, b"updater")
-        if updater and not self._send(updater, b"sessionInProgress", restype=ctypes.c_bool):
-            self._send(updater, b"checkForUpdatesInBackground", restype=None)
+        if not updater or self._send(updater, b"sessionInProgress", restype=ctypes.c_bool):
+            return
+        if not force and self._checked_recently(updater):
+            return
+        self._send(updater, b"checkForUpdatesInBackground", restype=None)
+
+    def _checked_recently(self, updater: int) -> bool:
+        last = self._send(updater, b"lastUpdateCheckDate")
+        if not last:
+            return False
+        age = -self._send(last, b"timeIntervalSinceNow", restype=ctypes.c_double)
+        return 0 <= age < RECENT_CHECK_S
+
+    # Restart to Update -----------------------------------------------------------------
+
+    def _will_install_on_quit(self, item: int, block: int) -> bool:
+        version = ""
+        if item:
+            text = self._send(item, b"displayVersionString")
+            raw = self._send(text, b"UTF8String", restype=ctypes.c_char_p) if text else b""
+            version = (raw or b"").decode("utf-8", "replace")
+        if self._install_block:
+            _block_runtime()._Block_release(self._install_block)
+            self._install_block = None
+        if block:
+            self._install_block = int(_block_runtime()._Block_copy(block) or 0) or None
+        self._ready_version = version or "?"
+        print(f"[Updater] {self._ready_version} downloaded; installs on restart or quit")
+        self.stateChanged.emit()
+        return True
+
+    def set_busy_check(self, busy: Callable[[], bool]) -> None:
+        """Whether files are converting (or models installing): no restart then."""
+        self._busy = busy
+
+    def simulate_ready(self, version: str) -> None:
+        """QA screenshots: show 「重启以更新」 as if ``version`` were downloaded (never installs)."""
+        self._ready_version = version
+        self.stateChanged.emit()
+
+    @Property(str, notify=stateChanged)
+    def readyVersion(self) -> str:
+        """The downloaded version waiting for a restart ("" when none)."""
+        return self._ready_version
+
+    @Property(bool, notify=stateChanged)
+    def restarting(self) -> bool:
+        return self._restarting
+
+    @Slot(result=bool)
+    def restartToUpdate(self) -> bool:
+        """Installs the downloaded version and reopens Wemute, unless work is running."""
+        if not self._ready_version or self._restarting or self._busy():
+            return False
+        if not self._install_block:
+            return False  # a QA preview, or Sparkle took the update back
+        self._restarting = True
+        self.stateChanged.emit()
+        block, self._install_block = self._install_block, None
+        _call_block(block)
+        _block_runtime()._Block_release(block)
+        return True
 
     # QML API ---------------------------------------------------------------------------
 
@@ -263,6 +396,10 @@ class SparkleUpdater(QObject):
     def shutdown(self) -> None:
         if not self._objc:
             return
+        self._timer.stop()
+        if self._install_block:
+            _block_runtime()._Block_release(self._install_block)
+            self._install_block = None
         if self._controller:
             self._send(self._controller, b"release", restype=None)
             self._controller = None

@@ -116,3 +116,100 @@ def test_china_feed_delegate_drives_real_sparkle() -> None:
     # Delegate returns nil now: Sparkle falls back to Info.plist (none in this test process).
     assert updater._send(sparkle, b"feedURL") == 0
     updater.shutdown()
+
+
+class _Descriptor(ctypes.Structure):
+    _fields_ = [("reserved", ctypes.c_ulong), ("size", ctypes.c_ulong)]
+
+
+class _Block(ctypes.Structure):
+    _fields_ = [
+        ("isa", ctypes.c_void_p),
+        ("flags", ctypes.c_int),
+        ("reserved", ctypes.c_int),
+        ("invoke", ctypes.c_void_p),
+        ("descriptor", ctypes.c_void_p),
+    ]
+
+
+_DISPLAY_IMP_TYPE = ctypes.CFUNCTYPE(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p)
+
+
+@pytest.mark.skipif(platform.system() != "Darwin" or _sparkle_binary() is None, reason="needs Sparkle.framework")
+def test_downloaded_update_waits_for_restart_and_never_restarts_while_busy() -> None:
+    """Sparkle hands over an update ready to install: Wemute shows 「重启以更新」, refuses while
+    files are converting, and on click runs Sparkle's own immediate-install block."""
+    QCoreApplication.instance() or QCoreApplication([])
+    ctypes.CDLL(str(_sparkle_binary()), mode=ctypes.RTLD_GLOBAL)
+    updater = SparkleUpdater.__new__(SparkleUpdater)
+    SparkleUpdater.__init__(updater, FeedChooser(()))  # outside China
+    updater._load_objc()
+    assert updater._create_controller() is True
+    assert updater._started is True and updater._delegate  # the delegate is always there now
+    sparkle = updater._send(updater._controller, b"updater")
+    assert updater._send(sparkle, b"automaticallyDownloadsUpdates", restype=ctypes.c_bool) is True
+    assert updater._send(sparkle, b"automaticallyChecksForUpdates", restype=ctypes.c_bool) is True
+    assert updater._send(sparkle, b"feedURL") == 0  # nil from the delegate: Info.plist's feed
+
+    # A stand-in for SUAppcastItem: only displayVersionString is asked.
+    version = updater._ns_string("0.9.9")
+    display = _DISPLAY_IMP_TYPE(lambda _self, _sel: version)
+    objc = updater._objc
+    objc.objc_allocateClassPair.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_size_t]
+    objc.objc_allocateClassPair.restype = ctypes.c_void_p
+    objc.class_addMethod.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_char_p]
+    objc.class_addMethod.restype = ctypes.c_bool
+    objc.objc_registerClassPair.argtypes = [ctypes.c_void_p]
+    objc.objc_registerClassPair.restype = None
+    item_class = objc.objc_getClass(b"WemuteTestAppcastItem") or objc.objc_allocateClassPair(
+        objc.objc_getClass(b"NSObject"), b"WemuteTestAppcastItem", 0
+    )
+    objc.class_addMethod(item_class, updater._selector(b"displayVersionString"), ctypes.cast(display, ctypes.c_void_p), b"@@:")
+    objc.objc_registerClassPair(item_class)
+    item = updater._send(updater._send(item_class, b"alloc"), b"init")
+
+    # A global block (no captures), as Sparkle's would be after _Block_copy.
+    installs: list[int] = []
+    invoke = ctypes.CFUNCTYPE(None, ctypes.c_void_p)(lambda _block: installs.append(1))
+    descriptor = _Descriptor(0, ctypes.sizeof(_Block))
+    libsystem = ctypes.CDLL("/usr/lib/libSystem.B.dylib")
+    block = _Block(
+        ctypes.addressof(ctypes.c_void_p.in_dll(libsystem, "_NSConcreteGlobalBlock")),
+        1 << 28,  # BLOCK_IS_GLOBAL
+        0,
+        ctypes.cast(invoke, ctypes.c_void_p),
+        ctypes.addressof(descriptor),
+    )
+
+    handled = updater._send(
+        updater._delegate,
+        b"updater:willInstallUpdateOnQuit:immediateInstallationBlock:",
+        sparkle,
+        item,
+        ctypes.addressof(block),
+        argtypes=(ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p),
+        restype=ctypes.c_bool,
+    )
+    assert handled is True  # Wemute shows its own button, no Sparkle alert
+    assert updater.readyVersion == "0.9.9"
+
+    busy = [True]
+    updater.set_busy_check(lambda: busy[0])
+    assert updater.restartToUpdate() is False and installs == []
+    busy[0] = False
+    assert updater.restartToUpdate() is True and installs == [1]
+    assert updater.restarting is True
+    assert updater.restartToUpdate() is False and installs == [1]  # once
+
+    # No background check runs once an update is waiting.
+    updater._check_in_background()
+    assert updater._send(sparkle, b"sessionInProgress", restype=ctypes.c_bool) is False
+    updater.shutdown()
+
+
+def test_qa_ready_state_never_installs() -> None:
+    updater = SparkleUpdater()
+    updater.simulate_ready("0.9.9")
+    assert updater.readyVersion == "0.9.9"
+    assert updater.restartToUpdate() is False
+    updater.shutdown()

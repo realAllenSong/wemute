@@ -133,6 +133,12 @@ class FeedChooser:
 
     @classmethod
     def for_this_mac(cls, env: Mapping[str, str] | None = None, timezone: str | None = None) -> FeedChooser:
+        env = os.environ if env is None else env
+        # Testing an update end to end (a local, EdDSA-signed appcast): this feed only.
+        # Sparkle still checks every download against SUPublicEDKey.
+        override = env.get("WEMUTE_UPDATE_FEED", "").strip()
+        if override.startswith(("https://", "http://127.0.0.1", "http://localhost")):
+            return cls((Feed(override, override.rsplit("/", 1)[0] + "/"),))
         return cls(CHINA_FEEDS if in_mainland_china(env, timezone) else ())
 
     @property

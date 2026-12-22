@@ -49,6 +49,14 @@ ApplicationWindow {
     function openShortcuts() {
         shortcutsSheet.open()
     }
+    // Settings ▸ 新功能.
+    function openWhatsNew() {
+        whatsNewSheet.openFromSettings()
+    }
+
+    // Files converting, or a model or component installing: no restart, no popup.
+    readonly property bool workBusy: qaBusy || jobController.busy || aiModelController.busy
+        || componentController.busy
 
     readonly property bool running: phase === "running"
     // Height of the native title bar row that holds the traffic lights.
@@ -63,6 +71,7 @@ ApplicationWindow {
     readonly property bool hasPopupOpen: openMenus > 0 || settingsWindow.visible
         || commandPalette.opened || shortcutsSheet.opened
         || imageOptionsPopup.opened || eraseMaskPopup.opened || compressSizeSheet.opened
+        || whatsNewSheet.opened
     readonly property int columns: cardFlow.columns
 
     function tr(key) {
@@ -221,6 +230,24 @@ ApplicationWindow {
             anchors.verticalCenterOffset: window.chromeHeight / 2 + 1
             spacing: 6
 
+            // Downloaded and checked in the background: one click installs it and reopens.
+            ToolbarButton {
+                id: restartButton
+                visible: updaterController.readyVersion.length > 0
+                accent: true
+                enabled: !window.workBusy && !updaterController.restarting
+                opacity: enabled ? 1 : 0.55
+                iconName: "download"
+                text: window.tr(updaterController.restarting ? "restarting_update" : "restart_to_update")
+                onClicked: updaterController.restartToUpdate()
+                Accessible.name: window.tr("restart_to_update")
+                ToolTip.visible: restartHover.hovered
+                ToolTip.delay: 400
+                ToolTip.text: window.tr(window.workBusy ? "update_wait_tip" : "update_ready_tip")
+                    .replace("{version}", updaterController.readyVersion)
+                // Hover still shows why while the button waits for the files.
+                HoverHandler { id: restartHover }
+            }
             ToolbarButton {
                 text: window.tr("toolbar_search") + "  ⌘K"
                 iconName: "search"
@@ -1118,6 +1145,26 @@ ApplicationWindow {
     }
 
     EraseEditor { id: eraseMaskPopup; objectName: "eraseMaskPopup" }
+
+    WhatsNewSheet {
+        id: whatsNewSheet
+        objectName: "whatsNewSheet"
+    }
+
+    // 「已更新到 X」 waits for a quiet moment: the window in front, nothing converting,
+    // no other sheet or menu open, and the mouse and keys still for a few seconds.
+    property real lastInputAt: Date.now()
+    Timer {
+        id: whatsNewTimer
+        interval: 1000
+        repeat: true
+        running: whatsNew.pending && !whatsNewSheet.opened
+        onTriggered: {
+            if (window.visible && window.active && !window.workBusy && !window.hasPopupOpen
+                    && Date.now() - window.lastInputAt >= 3000)
+                whatsNewSheet.openAfterUpdate()
+        }
+    }
 
     DropArea {
         id: dropArea

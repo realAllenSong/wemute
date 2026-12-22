@@ -437,12 +437,37 @@ Window {
                             }
                         }
                         SettingRow {
-                            visible: updaterController.available
+                            id: updatesRow
+                            readonly property bool ready: updaterController.readyVersion.length > 0
+                            visible: updaterController.available || ready
                             title: settings.tr("updates")
-                            description: settings.fill("updates_desc", "version", appInfoController.version)
+                            description: ready
+                                ? settings.fill("update_ready_desc", "version", updaterController.readyVersion)
+                                : settings.fill("updates_desc", "version", appInfoController.version)
                             WButton {
-                                text: settings.tr("check_now")
-                                onClicked: updaterController.checkForUpdates()
+                                kind: updatesRow.ready ? "primary" : "secondary"
+                                text: settings.tr(updatesRow.ready
+                                    ? (updaterController.restarting ? "restarting_update" : "restart_to_update")
+                                    : "check_now")
+                                enabled: !updatesRow.ready
+                                    || !(settings.mainWindow && settings.mainWindow.workBusy) && !updaterController.restarting
+                                onClicked: updatesRow.ready ? updaterController.restartToUpdate()
+                                                            : updaterController.checkForUpdates()
+                            }
+                        }
+                        SettingRow {
+                            visible: whatsNew.hasHighlights
+                            title: settings.tr("whats_new")
+                            description: settings.fill("whats_new_desc", "version", whatsNew.highlightsVersion)
+                            WButton {
+                                text: settings.tr("whats_new_show")
+                                onClicked: {
+                                    if (!settings.mainWindow)
+                                        return
+                                    settings.mainWindow.raise()
+                                    settings.mainWindow.requestActivate()
+                                    settings.mainWindow.openWhatsNew()
+                                }
                             }
                         }
                     }

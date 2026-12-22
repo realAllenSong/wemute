@@ -100,6 +100,15 @@ class AppSettings(QObject):
         self._save()
         self.preferencesChanged.emit()
 
+    @property
+    def whats_new_seen(self) -> str:
+        return self._preferences.whats_new_seen
+
+    def set_whats_new_seen(self, version: str) -> None:
+        if version != self._preferences.whats_new_seen:
+            self._preferences.whats_new_seen = version
+            self._save()
+
     @Slot(str, result="QVariantList")
     def windowGeometry(self, name: str) -> list[int]:
         return list(self._preferences.windows.get(name, []))
@@ -116,7 +125,8 @@ class AppSettings(QObject):
     @Slot()
     def reset(self) -> None:
         windows = self._preferences.windows
-        self._preferences = Preferences(windows=windows)
+        # Window places and the last 「已更新到 X」 seen are not settings: a reset keeps them.
+        self._preferences = Preferences(windows=windows, whats_new_seen=self._preferences.whats_new_seen)
         self._session_appearance = ""
         self._save()
         self._apply_scheme(self.appearance)

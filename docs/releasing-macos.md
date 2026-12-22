@@ -75,6 +75,31 @@ zone (or with `WEMUTE_REGION=cn`; `WEMUTE_REGION=global` turns it off) read thos
 feeds before the Info.plist feed (`src/wemute/update_feeds.py`). Sparkle still checks
 every download against `SUPublicEDKey`. Other Macs read only the Info.plist feed.
 
+How updates reach people (`src/wemute/updater.py`, the way ASMO does it). A quiet check
+8 seconds after launch and every 4 hours; Sparkle downloads and checks the update in the
+background (`SUAutomaticallyUpdate`, `SUEnableAutomaticChecks` and
+`SUScheduledCheckInterval` are set by `scripts/build-macos.sh`). When it is ready, the
+`updater:willInstallUpdateOnQuit:immediateInstallationBlock:` delegate shows
+「重启以更新 / Restart to Update」 in the title bar instead of Sparkle's alert. Clicked, it
+installs and reopens; not clicked, it installs when Wemute quits. It waits while files
+are converting or a model is installing. Settings ▸ General ▸ Check now still shows
+Sparkle's own window.
+
+What's new. Every release gets a short `### Highlights` part in `CHANGELOG.md` and
+`### 亮点` in `CHANGELOG.zh.md`: two to four lines a person would care about, in plain
+words. `scripts/whats-new.py` turns them into `src/wemute/assets/whats_new.json`
+(`scripts/build-macos.sh` runs it, and a test fails when it falls behind). After an
+update the app shows them once, in its language, when nothing is converting
+(`src/wemute/whats_new.py`); a new install shows nothing.
+
+To test an update end to end, build and sign a version, copy it with a higher
+`CFBundleShortVersionString`/`CFBundleVersion`, re-sign the copy, zip it, run
+`generate_appcast` on that folder with `--download-url-prefix http://127.0.0.1:PORT/`,
+serve the folder on 127.0.0.1, and start the older app with
+`WEMUTE_UPDATE_FEED=http://127.0.0.1:PORT/appcast.xml` (only https or loopback
+URLs are accepted; EdDSA checks still apply). `--qa-restart-when-ready` does what a
+click on Restart to Update does.
+
 For an emergency rollback, rebuild the last known-good source with a higher
 `WEMUTE_BUILD_NUMBER` (for example `2026081901`) while keeping the user-facing
 version intentional. Sparkle then treats it as a forward, signed recovery

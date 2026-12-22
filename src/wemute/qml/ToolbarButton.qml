@@ -9,8 +9,9 @@ Button {
     property bool chevron: false
     property bool quiet: false   // muted text, for the ⌘K hint
     property bool open: false
+    property bool accent: false  // cobalt, for 「重启以更新」
 
-    readonly property color foreground: quiet ? Theme.secondary : Theme.ink
+    readonly property color foreground: accent ? Theme.cobaltText : (quiet ? Theme.secondary : Theme.ink)
 
     implicitHeight: 28
     implicitWidth: contentRow.implicitWidth + 20
@@ -55,9 +56,11 @@ Button {
 
     background: Rectangle {
         radius: 9
-        color: control.down || control.open ? Theme.pillHover : (control.hovered ? Theme.pillHover : Theme.card)
+        color: control.accent
+            ? Qt.rgba(44 / 255, 75 / 255, 240 / 255, control.down ? 0.20 : (control.hovered ? 0.15 : (Theme.dark ? 0.16 : 0.09)))
+            : (control.down || control.open ? Theme.pillHover : (control.hovered ? Theme.pillHover : Theme.card))
         border.width: 1
-        border.color: control.open ? Theme.kindLine("image") : Theme.secondaryLine
+        border.color: control.open || control.accent ? Theme.kindLine("image") : Theme.secondaryLine
         opacity: Theme.dark ? 0.94 : 0.9
 
         Rectangle {

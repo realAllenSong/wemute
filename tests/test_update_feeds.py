@@ -130,3 +130,11 @@ def test_probe_keeps_modelscope_when_it_answers() -> None:
 )
 def test_fail_over_only_for_errors_a_mirror_could_cause(domain: str, code: int, expected: bool) -> None:
     assert should_fail_over(domain, code) is expected
+
+
+def test_update_feed_override_is_the_only_feed() -> None:
+    chooser = FeedChooser.for_this_mac({"WEMUTE_UPDATE_FEED": "http://127.0.0.1:8765/appcast.xml"}, "America/New_York")
+    assert chooser.active and chooser.current() == "http://127.0.0.1:8765/appcast.xml"
+    # Plain http elsewhere is ignored: the normal feeds apply.
+    ignored = FeedChooser.for_this_mac({"WEMUTE_UPDATE_FEED": "http://example.com/appcast.xml"}, "America/New_York")
+    assert not ignored.active

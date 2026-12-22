@@ -1,0 +1,13 @@
+[
+  {
+    "version": "0.9.3",
+    "en": [
+      "Updates download quietly in the background. Click Restart to Update at the top right, or they install when you quit.",
+      "After an update, Wemute tells you once what's new. Settings ▸ General ▸ What's New shows it again."
+    ],
+    "zh": [
+      "更新在后台悄悄下好；点右上角「重启以更新」，或者退出时自动装上。",
+      "更新之后，Wemute 会告诉你一次这次有什么新变化。想再看，在 设置 ▸ 通用 ▸ 新功能 里打开。"
+    ]
+  }
+]

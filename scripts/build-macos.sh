@@ -13,6 +13,7 @@ fi
 if [[ "${WEMUTE_SKIP_SPARKLE:-0}" != "1" ]]; then
   "$PROJECT_DIR/scripts/build-sparkle-macos.sh"
 fi
+uv run python scripts/whats-new.py
 APP_VERSION="$(uv run python -c 'from wemute import __version__; print(__version__)')"
 APP_BUILD_NUMBER="${WEMUTE_BUILD_NUMBER:-$APP_VERSION}"
 uv run pyinstaller \
@@ -51,6 +52,11 @@ if [[ -n "$SPARKLE_PUBLIC_KEY" ]]; then
   /usr/libexec/PlistBuddy -c "Add :SUFeedURL string $SPARKLE_FEED_URL" dist/Wemute.app/Contents/Info.plist
   /usr/libexec/PlistBuddy -c "Add :SUAllowsAutomaticUpdates bool true" dist/Wemute.app/Contents/Info.plist
   /usr/libexec/PlistBuddy -c "Add :SUSendsSystemProfile bool false" dist/Wemute.app/Contents/Info.plist
+  # Updates as ASMO does them (src/wemute/updater.py): checked quietly, downloaded in the
+  # background, installed on 「重启以更新」 or quit. No permission prompt, no alert.
+  /usr/libexec/PlistBuddy -c "Add :SUEnableAutomaticChecks bool true" dist/Wemute.app/Contents/Info.plist
+  /usr/libexec/PlistBuddy -c "Add :SUAutomaticallyUpdate bool true" dist/Wemute.app/Contents/Info.plist
+  /usr/libexec/PlistBuddy -c "Add :SUScheduledCheckInterval integer 14400" dist/Wemute.app/Contents/Info.plist
 fi
 
 RUNTIME_DIR="$PROJECT_DIR/build/runtime/macos-arm64"

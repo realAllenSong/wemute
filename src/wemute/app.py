@@ -9,6 +9,7 @@ from pathlib import Path
 from PySide6.QtCore import (
     Q_ARG,
     QCoreApplication,
+    QDateTime,
     QEvent,
     QMetaObject,
     QObject,
@@ -38,6 +39,7 @@ from wemute.actions_qt import ActionCenter
 from wemute.paths import DATA_ROOT
 from wemute.preferences import PreferenceStore
 from wemute.settings_qt import AppSettings, Integrations
+from wemute.whats_new_qt import WhatsNewController, used_before
 from wemute import __version__
 
 SETTINGS_PAGES = ("general", "appearance", "convert", "components", "integrations", "about")
@@ -60,6 +62,28 @@ class WemuteApplication(QApplication):
         return super().event(event)
 
 
+class InputClock(QObject):
+    """Marks the window's lastInputAt on every key, click, scroll or drop, so the
+    「已更新到 X」 sheet waits until the person pauses (Main.qml)."""
+
+    _INPUT = (
+        QEvent.Type.KeyPress,
+        QEvent.Type.MouseButtonPress,
+        QEvent.Type.Wheel,
+        QEvent.Type.DragEnter,
+        QEvent.Type.Drop,
+    )
+
+    def __init__(self, root: QObject) -> None:
+        super().__init__(root)
+        self._root = root
+
+    def eventFilter(self, watched: QObject, event: QEvent) -> bool:  # noqa: N802 - Qt name
+        if event.type() in self._INPUT:
+            self._root.setProperty("lastInputAt", float(QDateTime.currentMSecsSinceEpoch()))
+        return False
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="wemute")
     parser.add_argument("paths", nargs="*", help="Files or folders to add on launch")
@@ -80,6 +104,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--show-compress-size", metavar="KIND", help=argparse.SUPPRESS)
     parser.add_argument("--qa-compress", metavar="KIND:KB", help=argparse.SUPPRESS)
     parser.add_argument("--show-shortcuts", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--show-whats-new", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--qa-update-ready", metavar="VERSION", help=argparse.SUPPRESS)
+    parser.add_argument("--qa-busy", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--qa-restart-when-ready", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--dump-menu", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--show-components", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--qa-action", choices=["start", "clear"], help=argparse.SUPPRESS)
@@ -279,6 +307,8 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName("Wemute")
     app.setOrganizationName("Wemute")
     app.setApplicationVersion(__version__)
+    # Read before anything is written: a fresh install says nothing about what's new.
+    came_before = used_before(DATA_ROOT)
     app_settings = AppSettings(PreferenceStore(DATA_ROOT / "settings.json"))
     if arguments.appearance:
         app_settings.override_appearance(arguments.appearance)
@@ -305,6 +335,27 @@ def main(argv: list[str] | None = None) -> int:
     i18n.languageChanged.connect(lambda: ai_model_controller.set_language(i18n.language))
     # The default-format grid in 设置 · 转换 shows translated labels.
     i18n.languageChanged.connect(controller.preferencesChanged)
+    whats_new_controller = WhatsNewController(
+        app_settings.whats_new_seen,
+        app_settings.set_whats_new_seen,
+        lambda: i18n.language,
+        used_before=came_before,
+        remember=not (arguments.smoke_test or arguments.screenshot),
+    )
+    i18n.languageChanged.connect(whats_new_controller.language_changed)
+    if arguments.show_whats_new:
+        whats_new_controller.force()
+    # 「重启以更新」 never restarts in the middle of work.
+    updater_controller.set_busy_check(
+        lambda: arguments.qa_busy or controller.busy or ai_model_controller.busy or component_controller.busy
+    )
+    if arguments.qa_update_ready:
+        updater_controller.simulate_ready(arguments.qa_update_ready)
+    if arguments.qa_restart_when_ready:
+        # End-to-end update test: what a click on 「重启以更新」 does, as soon as it shows.
+        updater_controller.stateChanged.connect(
+            lambda: updater_controller.readyVersion and QTimer.singleShot(1500, updater_controller.restartToUpdate)
+        )
 
     action_center = ActionCenter(
         controller, app_settings, i18n, ai_models=ai_model_controller, updater=updater_controller
@@ -352,6 +403,8 @@ def main(argv: list[str] | None = None) -> int:
     context.setContextProperty("componentController", component_controller)
     context.setContextProperty("appInfoController", app_info_controller)
     context.setContextProperty("updaterController", updater_controller)
+    context.setContextProperty("whatsNew", whats_new_controller)
+    context.setContextProperty("qaBusy", bool(arguments.qa_busy))
     context.setContextProperty("i18n", i18n)
     context.setContextProperty("appSettings", app_settings)
     context.setContextProperty("integrations", integrations)
@@ -363,6 +416,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     root = engine.rootObjects()[0]
+    input_clock = InputClock(root)
+    app.installEventFilter(input_clock)
     _hide_native_title(root)
     if arguments.screenshot:
         # Visual QA renders as usual but stays out of the way: see-through and
@@ -411,6 +466,10 @@ def main(argv: list[str] | None = None) -> int:
         QTimer.singleShot(900, lambda: QMetaObject.invokeMethod(root, "openToolsMenu"))
     if arguments.show_shortcuts:
         QTimer.singleShot(900, lambda: QMetaObject.invokeMethod(root, "openShortcuts"))
+    if arguments.show_whats_new:
+        sheet = root.findChild(QObject, "whatsNewSheet")
+        if sheet:
+            QTimer.singleShot(900, lambda: QMetaObject.invokeMethod(sheet, "openAfterUpdate"))
     if arguments.qa_install_model:
         # Press 「获取」 in Settings › Components for this model, report, quit.
         def report(package_id: str, error: str) -> None:
