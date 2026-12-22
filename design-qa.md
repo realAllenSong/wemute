@@ -2,11 +2,11 @@
 
 **Evidence**
 
-- Source visual truth: `/Users/songallen/Desktop/wemute/design/reference/wemute-queue-target.png`
-- Packaged implementation: `/Users/songallen/Desktop/wemute/artifacts/implementation-bundle-v02.png`
-- Full-view comparison: `/Users/songallen/Desktop/wemute/artifacts/design-comparison-v02-final.png`
-- Batch-image state: `/Users/songallen/Desktop/wemute/artifacts/batch-images-bundle-v02.png`
-- Image-options state: `/Users/songallen/Desktop/wemute/artifacts/image-options-bundle-v02.png`
+- Source visual truth: `design/reference/wemute-queue-target.png`
+- Packaged implementation: `artifacts/implementation-bundle-v02.png`
+- Full-view comparison: `artifacts/design-comparison-v02-final.png`
+- Batch-image state: `artifacts/batch-images-bundle-v02.png`
+- Image-options state: `artifacts/image-options-bundle-v02.png`
 - Reference: 1487 × 1058, normalized to 1440 × 1024.
 - Implementation screenshots: 1440 × 1024 at device scale 1.
 - Main state: five mixed files; two completed, one running at 48%, two queued, one selected row, a three-video batch selector, and Image Options available in the footer.
