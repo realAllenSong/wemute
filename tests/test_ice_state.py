@@ -8,7 +8,6 @@ from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer
 from wemute.controller import JobController
 from wemute.domain import FileDescriptor, JobRecord, JobStatus, MediaKind
 from wemute.i18n import TRANSLATIONS
-from wemute.persistence import QueueStore
 from wemute.presentation import count_phrase, done_title, savings_parts
 from wemute.queue_model import QueueModel
 
@@ -45,7 +44,7 @@ def test_phase_moves_from_empty_to_done_and_back(tmp_path: Path) -> None:
         path = tmp_path / name
         Image.new("RGB", (40, 30), "teal").save(path)
         paths.append(path)
-    controller = JobController(QueueModel(), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(), tmp_path)
     controller._destination = str(tmp_path / "out")
     phases: list[str] = []
     controller.phaseChanged.connect(lambda: phases.append(controller.phase))
@@ -74,7 +73,7 @@ def test_files_added_after_done_start_a_new_batch(tmp_path: Path) -> None:
     later = tmp_path / "later.png"
     Image.new("RGB", (20, 20), "red").save(first)
     Image.new("RGB", (20, 20), "blue").save(later)
-    controller = JobController(QueueModel(), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(), tmp_path)
     controller._destination = str(tmp_path / "out")
     controller.add_paths([str(first)])
     wait_until(lambda: controller.fileCount == 1 and not controller.probing)
@@ -93,7 +92,7 @@ def test_stopped_batch_returns_to_ready(tmp_path: Path) -> None:
         _job("a", MediaKind.IMAGE, "WebP", JobStatus.SUCCEEDED),
         _job("b", MediaKind.IMAGE, "WebP", JobStatus.CANCELLED),
     ]
-    controller = JobController(QueueModel(jobs), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(jobs), tmp_path)
     assert controller.phase == "ready"
     controller.shutdown()
 
@@ -109,7 +108,7 @@ def test_groups_follow_sentence_order_with_counts(tmp_path: Path) -> None:
     ]
     model = QueueModel(jobs)
     model.set_language("zh")
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
 
     groups = controller.groups
     assert [group["kind"] for group in groups] == ["image", "video", "audio"]

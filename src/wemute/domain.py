@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -88,51 +88,13 @@ class JobRecord:
     image_options: ImageOptions = field(default_factory=ImageOptions)
     operation: OperationKind = OperationKind.CONVERT
     operation_options: dict[str, Any] = field(default_factory=dict)
-    # Live progress detail; never persisted as meaningful state.
+    # Live progress detail.
     stage: str = ""
     indeterminate: bool = False
     started_at: float = 0.0
     waiting_component: str = ""
     # What the worker found ("找到 3 张重复、1 张模糊"); shown as the Done headline.
     note: str = ""
-
-    def to_dict(self) -> dict[str, Any]:
-        payload = asdict(self)
-        payload["source"]["kind"] = self.source.kind.value
-        payload["status"] = self.status.value
-        payload["operation"] = self.operation.value
-        return payload
-
-    @classmethod
-    def from_dict(cls, payload: dict[str, Any]) -> "JobRecord":
-        source_payload = dict(payload["source"])
-        try:
-            source_payload["kind"] = MediaKind(source_payload["kind"])
-        except ValueError:
-            source_payload["kind"] = MediaKind.OTHER
-        image_options = ImageOptions(**payload.get("image_options", {}))
-        status = JobStatus(payload.get("status", JobStatus.QUEUED))
-        try:
-            operation = OperationKind(payload.get("operation", OperationKind.CONVERT))
-        except ValueError:
-            operation = OperationKind.CONVERT
-        if status == JobStatus.RUNNING:
-            status = JobStatus.QUEUED
-        return cls(
-            id=payload["id"],
-            source=FileDescriptor(**source_payload),
-            target_format=payload["target_format"],
-            status=status,
-            progress=float(payload.get("progress", 0.0)),
-            output_path=payload.get("output_path"),
-            output_size=payload.get("output_size"),
-            error=payload.get("error"),
-            selected=bool(payload.get("selected", False)),
-            created_at=float(payload.get("created_at", 0.0)),
-            image_options=image_options,
-            operation=operation,
-            operation_options=dict(payload.get("operation_options", {})),
-        )
 
 
 @dataclass(slots=True)

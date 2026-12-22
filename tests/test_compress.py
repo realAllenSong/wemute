@@ -112,7 +112,6 @@ def test_compress_menu_section_and_custom_size(tmp_path: Path) -> None:
     from wemute.components import ComponentManager
     from wemute.components_qt import ComponentController
     from wemute.controller import JobController
-    from wemute.persistence import QueueStore
     from wemute.queue_model import QueueModel
 
     QCoreApplication.instance() or QCoreApplication([])
@@ -120,7 +119,7 @@ def test_compress_menu_section_and_custom_size(tmp_path: Path) -> None:
     model = QueueModel([job])
     model.set_language("zh")
     components = ComponentController(ComponentManager(tmp_path / "components", []))
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"), components=components)
+    controller = JobController(model, tmp_path, components=components)
     try:
         (group,) = controller.groups
         entries = group["entries"]

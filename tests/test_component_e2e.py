@@ -20,7 +20,6 @@ from wemute.components import ComponentManager
 from wemute.components_qt import ComponentController
 from wemute.controller import JobController
 from wemute.domain import JobRecord, JobStatus
-from wemute.persistence import QueueStore
 from wemute.probe import probe_file
 from wemute.queue_model import QueueModel
 
@@ -53,7 +52,7 @@ def test_real_components_convert_documents_books_and_markdown(tmp_path: Path) ->
     }
     model = QueueModel(list(jobs.values()))
     controller = JobController(
-        model, QueueStore(tmp_path / "queue.json"), components=ComponentController(manager)
+        model, tmp_path, components=ComponentController(manager)
     )
     controller._destination = str(tmp_path / "out")
 

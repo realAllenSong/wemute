@@ -164,7 +164,6 @@ def test_image_menu_has_sections_columns_and_variant_chips(tmp_path: Path) -> No
     from wemute.components import ComponentManager
     from wemute.components_qt import ComponentController
     from wemute.controller import JobController
-    from wemute.persistence import QueueStore
     from wemute.queue_model import QueueModel
 
     QCoreApplication.instance() or QCoreApplication([])
@@ -172,7 +171,7 @@ def test_image_menu_has_sections_columns_and_variant_chips(tmp_path: Path) -> No
     model = QueueModel(jobs)
     model.set_language("zh")
     components = ComponentController(ComponentManager(tmp_path / "components", []))
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"), components=components)
+    controller = JobController(model, tmp_path, components=components)
     try:
         (group,) = controller.groups
         assert (group["lead"], group["verb"], group["targetLabel"]) == ("给", "", "人脸打码")

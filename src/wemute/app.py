@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import sys
@@ -262,6 +263,14 @@ def _run_erase_qa(root: QObject, controller: JobController, model: QueueModel) -
     QTimer.singleShot(1800, paint)
 
 
+def forget_last_session(data_root: Path) -> None:
+    """Every launch starts empty. Versions up to 0.9.3 kept the last file list in
+    queue.json; delete it, since it names the person's files."""
+    for name in ("queue.json", "queue.tmp"):
+        with contextlib.suppress(OSError):
+            (data_root / name).unlink(missing_ok=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     raw = sys.argv[1:] if argv is None else argv
     if raw[:1] == ["--cli"]:
@@ -316,6 +325,8 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationVersion(__version__)
     # Read before anything is written: a fresh install says nothing about what's new.
     came_before = used_before(DATA_ROOT)
+    if not (arguments.startup_check or arguments.smoke_test or arguments.screenshot):
+        forget_last_session(DATA_ROOT)
     app_settings = AppSettings(PreferenceStore(DATA_ROOT / "settings.json"))
     if arguments.appearance:
         app_settings.override_appearance(arguments.appearance)
@@ -381,8 +392,6 @@ def main(argv: list[str] | None = None) -> int:
     if arguments.demo_dir:
         controller.seed_demo(_demo_descriptors(arguments.demo_dir))
     else:
-        if app_settings.restoreSession:
-            controller.restore()
         if arguments.paths:
             controller.add_paths(arguments.paths)
 

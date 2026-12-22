@@ -1,5 +1,5 @@
 """App-wide preferences that are not about conversions: appearance, motion,
-session restore and window placement. Stored as JSON next to the queue."""
+and window placement. Stored as JSON in the data folder."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ APPEARANCES = ("system", "light", "dark")
 class Preferences:
     appearance: str = "system"
     reduce_motion: bool = False
-    restore_session: bool = True
     # The last version whose 「已更新到 X」 was shown (or recorded quietly); see wemute.whats_new.
     whats_new_seen: str = ""
     # name → [x, y, width, height]
@@ -41,7 +40,6 @@ class Preferences:
         return cls(
             appearance=appearance if appearance in APPEARANCES else "system",
             reduce_motion=payload.get("reduce_motion") is True,
-            restore_session=payload.get("restore_session") is not False,
             whats_new_seen=payload["whats_new_seen"] if isinstance(payload.get("whats_new_seen"), str) else "",
             windows=windows,
         )

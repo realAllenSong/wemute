@@ -56,11 +56,10 @@ def test_menu_tree_has_headers_and_actions() -> None:
 def test_preferences_round_trip_and_reject_garbage(tmp_path: Path) -> None:
     store = PreferenceStore(tmp_path / "settings.json")
     assert store.load() == Preferences()
-    store.save(Preferences(appearance="dark", reduce_motion=True, restore_session=False))
+    store.save(Preferences(appearance="dark", reduce_motion=True))
     assert store.load().appearance == "dark"
     assert store.load().reduce_motion is True
-    assert store.load().restore_session is False
-    (tmp_path / "settings.json").write_text(json.dumps({"appearance": "neon", "windows": {"a": [1, 2]}}))
+    (tmp_path / "settings.json").write_text(json.dumps({"appearance": "neon", "windows": {"a": [1, 2]}, "restore_session": True}))
     loaded = store.load()
     assert loaded.appearance == "system"
     assert loaded.windows == {}

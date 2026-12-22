@@ -8,7 +8,6 @@ from PySide6.QtCore import QCoreApplication, QEventLoop, QTimer
 
 from wemute.controller import JobController
 from wemute.domain import JobRecord, JobStatus, MediaKind
-from wemute.persistence import QueueStore
 from wemute.probe import probe_file
 from wemute.queue_model import QueueModel
 
@@ -43,7 +42,7 @@ def test_parallel_jobs_never_share_an_output_name(tmp_path: Path) -> None:
         JobRecord(str(uuid.uuid4()), probe_file(path, create_preview=False), "WebP")
         for path in sources
     ]
-    controller = JobController(QueueModel(jobs), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(jobs), tmp_path)
     controller._destination = str(tmp_path / "out")
     controller.startAll()
     wait_until(lambda: not controller.busy)
@@ -62,7 +61,7 @@ def test_files_dropped_while_reading_are_not_lost(tmp_path: Path) -> None:
     second = tmp_path / "second.png"
     Image.new("RGB", (20, 20), "red").save(first)
     Image.new("RGB", (20, 20), "blue").save(second)
-    controller = JobController(QueueModel(), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(), tmp_path)
 
     controller.add_paths([str(first)])
     controller.add_paths([str(second)])
@@ -76,7 +75,7 @@ def test_unsupported_files_are_explained(tmp_path: Path) -> None:
     unknown.write_bytes(bytes(range(256)) * 4)
     image = tmp_path / "image.png"
     Image.new("RGB", (20, 20), "red").save(image)
-    controller = JobController(QueueModel(), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(), tmp_path)
 
     controller.add_paths([str(unknown), str(image)])
     wait_until(lambda: not controller.probing and controller.fileCount == 1)
@@ -90,7 +89,7 @@ def test_last_group_format_becomes_the_default_for_new_files(tmp_path: Path) -> 
     later = tmp_path / "later.png"
     Image.new("RGB", (20, 20), "red").save(first)
     Image.new("RGB", (20, 20), "red").save(later)
-    store = QueueStore(tmp_path / "queue.json")
+    store = tmp_path
     controller = JobController(QueueModel(), store)
     controller.add_paths([str(first)])
     wait_until(lambda: controller.fileCount == 1 and not controller.probing)
@@ -115,7 +114,7 @@ def test_remove_job_moves_selection_to_a_neighbour(tmp_path: Path) -> None:
         JobRecord(name, probe_file(path, create_preview=False), "WebP", selected=name == "b")
         for name, path in zip("abc", paths)
     ]
-    controller = JobController(QueueModel(jobs), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(jobs), tmp_path)
     controller.removeSelected()
     assert [job.id for job in controller.model.jobs] == ["a", "c"]
     assert controller.model.find("c").selected
@@ -130,7 +129,7 @@ def test_a_drop_converts_by_default_even_after_compressing(tmp_path: Path) -> No
     first, second = tmp_path / "a.jpg", tmp_path / "b.png"
     Image.new("RGB", (40, 30), "teal").save(first)
     Image.new("RGB", (40, 30), "teal").save(second)
-    controller = JobController(QueueModel([]), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel([]), tmp_path)
     controller.add_paths([str(first)])
     wait_until(lambda: len(controller.model.jobs) == 1)
     assert not is_compress(controller.model.jobs[0].target_format)
@@ -141,3 +140,27 @@ def test_a_drop_converts_by_default_even_after_compressing(tmp_path: Path) -> No
     wait_until(lambda: len(controller.model.jobs) == 1)
     assert not is_compress(controller.model.jobs[0].target_format)
     controller.shutdown()
+
+
+def test_every_launch_starts_empty_and_keeps_the_formats(tmp_path: Path) -> None:
+    from wemute.app import forget_last_session
+
+    _app()
+    source = tmp_path / "photo.png"
+    Image.new("RGB", (8, 8), "red").save(source)
+    controller = JobController(QueueModel(), tmp_path)
+    controller.add_paths([str(source)])
+    wait_until(lambda: controller.fileCount == 1 and not controller.probing)
+    controller.setGroupTargetFormat(MediaKind.IMAGE.value, "JPEG")
+    controller.shutdown()
+    assert not any("photo.png" in path.read_text() for path in tmp_path.glob("*.json"))
+
+    # What 0.9.3 left behind goes; the formats the person chose stay.
+    (tmp_path / "queue.json").write_text('{"jobs": [{"source": {"path": "/x/photo.png"}}]}')
+    forget_last_session(tmp_path)
+    forget_last_session(tmp_path)
+    assert not (tmp_path / "queue.json").exists()
+    assert (tmp_path / "preferences.json").exists()
+    fresh = JobController(QueueModel(), tmp_path)
+    assert fresh.fileCount == 0
+    fresh.shutdown()

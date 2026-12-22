@@ -427,17 +427,8 @@ Window {
                     Heading { text: settings.tr("set_general") }
                     Group {
                         SettingRow {
-                            divider: false
-                            title: settings.tr("restore_session")
-                            description: settings.tr("restore_session_desc")
-                            Toggle {
-                                checked: appSettings.restoreSession
-                                onToggled: appSettings.restoreSession = checked
-                                Accessible.name: settings.tr("restore_session")
-                            }
-                        }
-                        SettingRow {
                             id: updatesRow
+                            divider: false
                             readonly property bool ready: updaterController.readyVersion.length > 0
                             visible: updaterController.available || ready
                             title: settings.tr("updates")
@@ -456,6 +447,7 @@ Window {
                             }
                         }
                         SettingRow {
+                            divider: updatesRow.visible
                             visible: whatsNew.hasHighlights
                             title: settings.tr("whats_new")
                             description: settings.fill("whats_new_desc", "version", whatsNew.highlightsVersion)

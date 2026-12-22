@@ -88,18 +88,6 @@ class AppSettings(QObject):
     def toggleReduceMotion(self) -> None:
         self.reduceMotion = not self.reduceMotion
 
-    @Property(bool, notify=preferencesChanged)
-    def restoreSession(self) -> bool:
-        return self._preferences.restore_session
-
-    @restoreSession.setter
-    def restoreSession(self, value: bool) -> None:
-        if bool(value) == self._preferences.restore_session:
-            return
-        self._preferences.restore_session = bool(value)
-        self._save()
-        self.preferencesChanged.emit()
-
     @property
     def whats_new_seen(self) -> str:
         return self._preferences.whats_new_seen

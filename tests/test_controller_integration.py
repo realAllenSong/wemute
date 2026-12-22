@@ -16,7 +16,6 @@ from wemute.domain import (
     MediaKind,
     OperationKind,
 )
-from wemute.persistence import QueueStore
 from wemute.probe import probe_file
 from wemute.queue_model import QueueModel
 
@@ -52,7 +51,7 @@ def test_bad_file_fails_without_blocking_the_next_job(tmp_path: Path) -> None:
         JobRecord(str(uuid.uuid4()), probe_file(valid, create_preview=False), "WebP"),
     ]
     model = QueueModel(jobs)
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
     controller._destination = str(tmp_path / "out")
     run_queue(controller)
 
@@ -81,7 +80,7 @@ def test_group_target_and_image_presets_apply_in_one_action(tmp_path: Path) -> N
         ),
     ]
     model = QueueModel(jobs)
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
 
     controller.setGroupTargetFormat(MediaKind.IMAGE.value, "PNG")
     controller.setImageResizePreset("half")
@@ -107,7 +106,7 @@ def test_per_file_image_settings_do_not_change_the_rest_of_the_batch(tmp_path: P
         JobRecord("first", probe_file(first, create_preview=False), "WebP"),
         JobRecord("second", probe_file(second, create_preview=False), "WebP"),
     ]
-    controller = JobController(QueueModel(jobs), QueueStore(tmp_path / "queue.json"))
+    controller = JobController(QueueModel(jobs), tmp_path)
 
     controller.setJobImageResizePreset("first", "half")
     controller.setJobImageQualityPreset("first", "best")
@@ -136,7 +135,7 @@ def test_group_ai_action_keeps_per_file_conversion_override(tmp_path: Path) -> N
         JobRecord("second", probe_file(second, create_preview=False), "JPEG"),
     ]
     model = QueueModel(jobs)
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
     model.set_enabled_ai_actions({OperationKind.REMOVE_BACKGROUND})
 
     controller.setGroupTargetFormat(MediaKind.IMAGE.value, "Remove Background")
@@ -157,7 +156,7 @@ def test_erase_action_requests_a_mask_before_changing_the_job(tmp_path: Path) ->
     Image.new("RGB", (80, 60), "navy").save(source)
     job = JobRecord("first", probe_file(source, create_preview=False), "WebP")
     model = QueueModel([job])
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
     model.set_enabled_ai_actions({OperationKind.ERASE_OBJECT})
     requested: list[tuple[str, str, bool]] = []
     controller.eraseMaskRequested.connect(
@@ -183,7 +182,7 @@ def test_editor_strokes_become_a_full_size_mask(tmp_path: Path) -> None:
     Image.new("RGB", (400, 300), "navy").save(source)
     job = JobRecord("first", probe_file(source, create_preview=False), "WebP")
     model = QueueModel([job])
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
     model.set_enabled_ai_actions({OperationKind.ERASE_OBJECT})
     strokes = [
         {"width": 20, "points": [{"x": 50, "y": 100}, {"x": 250, "y": 100}]},
@@ -221,7 +220,7 @@ def test_controller_reuses_one_ai_worker_for_a_batch(tmp_path: Path) -> None:
         for index, source in enumerate(sources)
     ]
     model = QueueModel(jobs)
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"))
+    controller = JobController(model, tmp_path)
 
     server = """
 import json

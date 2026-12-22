@@ -30,17 +30,6 @@ import time
 from pathlib import Path
 
 from wemute.domain import JobRecord, JobStatus, MediaKind
-from wemute.persistence import QueueStore
-
-
-class _ScratchStore(QueueStore):
-    """Reads settings beside the real queue but never loads or saves the list."""
-
-    def load(self) -> list[JobRecord]:
-        return []
-
-    def save(self, jobs: list[JobRecord]) -> None:
-        pass
 
 
 _PLAIN = False
@@ -164,7 +153,7 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
 
     model = QueueModel()
     model.set_language(language)
-    controller = JobController(model, store=_ScratchStore())
+    controller = JobController(model)
     if arguments.out:
         # This run only; the app's own save location setting is left alone.
         out = Path(arguments.out).expanduser().resolve()

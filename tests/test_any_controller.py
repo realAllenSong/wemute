@@ -14,7 +14,6 @@ from wemute.components import ComponentManager, ComponentManifest
 from wemute.components_qt import ComponentController
 from wemute.controller import JobController
 from wemute.domain import JobRecord, JobStatus
-from wemute.persistence import QueueStore
 from wemute.probe import probe_file
 from wemute.queue_model import QueueModel
 
@@ -87,7 +86,7 @@ def _controller(tmp_path: Path, jobs: list[JobRecord], manager: ComponentManager
     model = QueueModel(jobs)
     model.set_language("zh")
     components = ComponentController(manager or _FakeOfficeManager(tmp_path / "components"))
-    controller = JobController(model, QueueStore(tmp_path / "queue.json"), components=components)
+    controller = JobController(model, tmp_path, components=components)
     controller._destination = str(tmp_path / "out")
     controller._preferences_path = tmp_path / "preferences.json"
     controller._preferences = {}

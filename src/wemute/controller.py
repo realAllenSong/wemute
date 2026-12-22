@@ -58,8 +58,7 @@ from wemute.engine import FfmpegAdapter, finalize_output, remove_partial_output
 from wemute.engines import LANE_LIMITS, lane_for, required_component
 from wemute.erase_mask import draw_erase_mask
 from wemute.model_packages import ModelPackageManager
-from wemute.persistence import QueueStore
-from wemute.paths import CACHE_ROOT
+from wemute.paths import CACHE_ROOT, DATA_ROOT
 from wemute.presentation import (
     SENTENCE_ORDER,
     batch_notice,
@@ -160,13 +159,12 @@ class JobController(QObject):
     def __init__(
         self,
         model: QueueModel,
-        store: QueueStore | None = None,
+        data_dir: Path | None = None,
         packages: ModelPackageManager | None = None,
         components: ComponentController | None = None,
     ) -> None:
         super().__init__()
         self.model = model
-        self.store = store or QueueStore()
         self.packages = packages or ModelPackageManager()
         self.ai_adapter = AIEngineAdapter(self.packages)
         self.adapter = FfmpegAdapter(ai_adapter=self.ai_adapter)
@@ -203,7 +201,7 @@ class JobController(QObject):
         self._schedule_pending = False
         # Jobs removed while running are dropped from the list once their process exits.
         self._discard_after_cancel: set[str] = set()
-        self._preferences_path = self.store.path.parent / "preferences.json"
+        self._preferences_path = (data_dir or DATA_ROOT) / "preferences.json"
         self._preferences = self._load_preferences()
         self._recent_destination = str(self.settings.value("recent_destination", ""))
         self._phase = "empty"
@@ -666,13 +664,6 @@ class JobController(QObject):
 
     # ------------------------------------------------------------- lifecycle
 
-    def restore(self) -> None:
-        self.model.replace(self.store.load())
-        if self.model.jobs and not any(job.selected for job in self.model.jobs):
-            self.model.jobs[0].selected = True
-            self.model.refresh()
-        self._structure_changed()
-
     def shutdown(self) -> None:
         for run in self._unique_runs():
             if run.process and run.process.state() != QProcess.NotRunning:
@@ -691,7 +682,6 @@ class JobController(QObject):
             self._ai_process.kill()
             self._ai_process.waitForFinished(1000)
         self._set_badge(0)
-        self.store.save(self.model.jobs)
         self._executor.shutdown(wait=False, cancel_futures=True)
 
     # ---------------------------------------------------------------- intake
@@ -797,7 +787,6 @@ class JobController(QObject):
         if message:
             self._show_notice(message, kind)
         self._set_error("\n".join(unreadable))
-        self._persist()
         self._structure_changed()
         if self._pending_paths:
             pending, self._pending_paths = self._pending_paths, []
@@ -872,7 +861,6 @@ class JobController(QObject):
         self._reset_job(job)
         self._remember_target(job.source.kind, target)
         self.model.refresh()
-        self._persist()
         self.queueStateChanged.emit()
 
     @Slot(str, int)
@@ -927,7 +915,6 @@ class JobController(QObject):
             self._remember_target(kind, target)
         if changed:
             self.model.refresh()
-            self._persist()
             self.queueStateChanged.emit()
         return accepted
 
@@ -1173,7 +1160,6 @@ class JobController(QObject):
 
     def _finish_image_settings_change(self) -> None:
         self.model.refresh()
-        self._persist()
         self.imageSettingsChanged.emit()
         self.queueStateChanged.emit()
 
@@ -1223,7 +1209,6 @@ class JobController(QObject):
         if changed:
             self._set_error("")
             self.model.refresh()
-            self._persist()
 
 
     # ------------------------------------------------------- queue editing
@@ -1266,7 +1251,6 @@ class JobController(QObject):
                 neighbours[min(index, len(neighbours) - 1)].selected = True
         self._batch_job_ids.discard(job_id)
         self.model.replace(remaining)
-        self._persist()
         self._structure_changed()
 
     @Slot()
@@ -1278,7 +1262,6 @@ class JobController(QObject):
     @Slot()
     def clearCompleted(self) -> None:
         self.model.replace(job for job in self.model.jobs if job.status != JobStatus.SUCCEEDED)
-        self._persist()
         self._structure_changed()
 
     @Slot()
@@ -1295,7 +1278,6 @@ class JobController(QObject):
                 self._stop_run(run)
         self.model.replace(job for job in self.model.jobs if job.id in self._runs)
         self.dismissNotice()
-        self._persist()
         self._structure_changed()
         # Nothing is running and nothing is left to wait for a component.
         if self._busy and not self._runs:
@@ -1325,7 +1307,6 @@ class JobController(QObject):
             remaining[0].selected = True
         self._batch_job_ids -= removed_ids
         self.model.replace(remaining)
-        self._persist()
         self._structure_changed()
         self._undo_snapshot = snapshot
         self._show_notice(
@@ -1342,7 +1323,6 @@ class JobController(QObject):
         added = [job for job in self.model.jobs if job.id not in restored]
         self.model.replace([*snapshot, *added])
         self.dismissNotice()
-        self._persist()
         self._structure_changed()
 
     @Slot()
@@ -1360,7 +1340,6 @@ class JobController(QObject):
                 job.progress = 0.0
                 job.error = None
         self.model.refresh()
-        self._persist()
         self.startAll()
 
     @Slot(str)
@@ -1370,7 +1349,6 @@ class JobController(QObject):
             return
         self._reset_job(job)
         self.model.refresh_job(job)
-        self._persist()
         if self._busy:
             self._batch_job_ids.add(job.id)
             self._request_schedule()
@@ -1563,7 +1541,6 @@ class JobController(QObject):
                 job.status = JobStatus.FAILED
                 job.error = message
             self.model.refresh_job(job)
-        self._persist()
         self._request_schedule()
 
     @Slot(str)
@@ -1573,7 +1550,6 @@ class JobController(QObject):
             if job.status == JobStatus.QUEUED:
                 job.status = JobStatus.CANCELLED
             self.model.refresh_job(job)
-        self._persist()
         self._request_schedule()
 
     def _start(self, job: JobRecord, lane: str, members: list[JobRecord] | None = None) -> None:
@@ -1837,7 +1813,6 @@ class JobController(QObject):
         for job in run.jobs:
             if job.id not in discarded:
                 self.model.refresh_job(job)
-        self._persist()
         self._request_schedule()
 
     def _stop_run(self, run: _Run) -> None:
@@ -1868,7 +1843,6 @@ class JobController(QObject):
         self._set_badge(0)
         self.busyChanged.emit()
         self.queueStateChanged.emit()
-        self._persist()
         succeeded = [job for job in jobs if job.status == JobStatus.SUCCEEDED]
         failed = [job for job in jobs if job.status == JobStatus.FAILED]
         if stopped or not (succeeded or failed):
@@ -1903,7 +1877,6 @@ class JobController(QObject):
             job.status = JobStatus.CANCELLED
             self._clear_waiting(job)
             self.model.refresh_job(job)
-            self._persist()
             self._request_schedule()
 
     @Slot()
@@ -1922,7 +1895,6 @@ class JobController(QObject):
         for run in self._unique_runs():
             run.cancel_requested = True
             self._stop_run(run)
-        self._persist()
         if not self._runs:
             self._request_schedule()
 
@@ -2097,9 +2069,6 @@ class JobController(QObject):
             jobs.append(job)
         self.model.replace(jobs)
         self._structure_changed()
-
-    def _persist(self) -> None:
-        self.store.save(self.model.jobs)
 
     def _set_error(self, message: str) -> None:
         self._last_error = message
