@@ -61,7 +61,7 @@ create_dmg() {
 if [[ "$LOCAL_ONLY" == "1" ]]; then
   local_dmg="$(create_dmg '-local')"
   hdiutil verify "$local_dmg"
-  shasum -a 256 "$local_dmg" > "${local_dmg}.sha256"
+  (cd "$(dirname "$local_dmg")" && shasum -a 256 "$(basename "$local_dmg")") > "${local_dmg}.sha256"
   echo "Created local test DMG: $local_dmg"
   exit 0
 fi
@@ -85,7 +85,9 @@ xcrun stapler staple "$DMG_PATH"
 xcrun stapler validate "$DMG_PATH"
 spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG_PATH"
 hdiutil verify "$DMG_PATH"
-shasum -a 256 "$APP_ZIP" "$DMG_PATH" > "${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64.sha256"
+# Bare file names: the checksum file is published, and full paths would show this Mac's folders.
+(cd "$RELEASE_DIR" && shasum -a 256 "$(basename "$APP_ZIP")" "$(basename "$DMG_PATH")") \
+  > "${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64.sha256"
 # The website links to releases/latest/download/Wemute.dmg, so every release
 # carries the same DMG under this fixed name too.
 ditto "$DMG_PATH" "${RELEASE_DIR}/Wemute.dmg"
