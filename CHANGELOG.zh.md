@@ -2,6 +2,19 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.9.3
+
+### 亮点
+
+- 更新在后台悄悄下好；点右上角「重启以更新」，或者退出时自动装上。
+- 更新之后，Wemute 会告诉你一次这次有什么新变化。想再看，在 设置 ▸ 通用 ▸ 新功能 里打开。
+
+### 细节
+
+- 打开 Wemute 8 秒后检查一次更新，之后开着的时候每 4 小时查一次。不再弹出「现在更新吗？」的提示。
+- 正在转换文件或安装模型时，「重启以更新」会等它们做完。每个更新安装前仍要通过 Wemute 的签名校验。
+- 「已更新到」只在更新后出现一次，而且等你没在转换文件的时候。新安装的不会出现。
+
 ## v0.9.2
 
 - 在中国大陆更新不再依赖 GitHub。Mac 的时区设在中国大陆时，Wemute 先到魔搭（ModelScope）找更新，再试 dl.entropinia.com，最后才是 GitHub。无论哪台服务器发来的更新，安装前都要通过 Wemute 的签名校验。设 `WEMUTE_REGION=cn` 在任何地方都能打开，设 `WEMUTE_REGION=global` 关掉。

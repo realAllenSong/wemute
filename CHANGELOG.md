@@ -2,6 +2,24 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.3
+
+### Highlights
+
+- Updates download quietly in the background. Click Restart to Update at the top
+  right, or they install when you quit.
+- After an update, Wemute tells you once what's new. Settings ▸ General ▸
+  What's New shows it again.
+
+### Details
+
+- Wemute checks for updates 8 seconds after it opens, then every 4 hours while it
+  stays open. No more "update now?" alert.
+- Restart to Update waits while files are converting or a model is installing.
+  Every update is still checked against Wemute's signing key before it installs.
+- The "Updated to" note shows only after an update, once, when nothing is
+  converting. A new install shows nothing.
+
 ## v0.9.2
 
 - Updates in mainland China no longer depend on GitHub. On a Mac set to a mainland
