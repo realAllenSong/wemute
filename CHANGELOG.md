@@ -2,6 +2,12 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.4
+
+### Highlights
+
+- Every launch starts with an empty list. Files from last time no longer come back.
+
 ## v0.9.3
 
 ### Highlights

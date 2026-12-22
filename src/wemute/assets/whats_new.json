@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.4",
+    "en": [
+      "Every launch starts with an empty list. Files from last time no longer come back."
+    ],
+    "zh": [
+      "每次打开 Wemute 都是空的，不再留着上次的文件。"
+    ]
+  },
+  {
     "version": "0.9.3",
     "en": [
       "Updates download quietly in the background. Click Restart to Update at the top right, or they install when you quit.",

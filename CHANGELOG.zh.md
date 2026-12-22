@@ -2,6 +2,12 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.9.4
+
+### 亮点
+
+- 每次打开 Wemute 都是空的，不再留着上次的文件。
+
 ## v0.9.3
 
 ### 亮点
