@@ -28,6 +28,9 @@ const year = new Date().getFullYear();
       <a href={REPO_URL} rel="noopener">{strings.sourceCode}</a>
       {GA_ID && <button type="button" class="link-button" data-consent-open>{strings.cookieSettings}</button>}
     </nav>
+    <a class="site-footer__badge" href="https://www.opensourcealternatives.to" rel="noopener">
+      <img src="/badge-osa.svg" alt="As seen on Open Source Alternatives" width="270" height="20" loading="lazy" />
+    </a>
     <small>© {year} Wemute · {strings.footerTagline}</small>
   </div>
 </footer>

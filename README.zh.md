@@ -22,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20" /></a>
+</p>
+
+<p align="center">
   <img src="docs/images/demo-zh.gif" width="760" alt="Wemute：空窗口；六个不同类型的文件，每种一句话；图片菜单里的格式和照片工具；⌘K 搜索工具；六个文件全部转换完成" />
   <br/><sub>Wemute 0.7.1 在 macOS 15 上的真实截图。最后一帧的转换是在 M3 Max 上真实运行的结果，只额外加了淡入淡出。</sub>
 </p>

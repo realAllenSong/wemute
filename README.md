@@ -22,6 +22,10 @@
 </p>
 
 <p align="center">
+  <a href="https://www.opensourcealternatives.to"><img src="https://www.opensourcealternatives.to/badge-osa.svg" alt="As seen on Open Source Alternatives" height="20" /></a>
+</p>
+
+<p align="center">
   <img src="docs/images/demo.gif" width="760" alt="Wemute: an empty window, six mixed files described in one sentence per kind, the image menu with formats and photo tools, the ⌘K tool search, and all six files converted" />
   <br/><sub>Real screenshots of Wemute 0.7.1 on macOS 15. The conversions in the last frame really ran on an M3 Max; only the cross-fades are added.</sub>
 </p>

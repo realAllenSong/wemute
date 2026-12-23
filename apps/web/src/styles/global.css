@@ -858,6 +858,14 @@ h1 {
 .link-button:hover {
   color: var(--cobalt-text);
 }
+@media (min-width: 900px) {
+  .site-footer__links {
+    flex: 1 0 calc(100% - 150px);
+  }
+}
+.site-footer__badge img {
+  display: block;
+}
 .site-footer small {
   margin-left: auto;
   color: var(--muted);
