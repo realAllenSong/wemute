@@ -1,17 +1,12 @@
 #!/usr/bin/env node
-// Post-build: write ads.txt for a real publisher and audit every public page.
-import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// Post-build: audit every public page.
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const client = path.join(root, "dist", "client");
 const indexable = Boolean(process.env.WEMUTE_SITE_URL?.trim()) && !/localhost|127\.0\.0\.1/.test(process.env.WEMUTE_SITE_URL);
-
-const publisher = process.env.ADSENSE_PUBLISHER_ID?.trim() ?? "";
-const adsPath = path.join(client, "ads.txt");
-if (/^pub-\d{10,}$/.test(publisher)) writeFileSync(adsPath, `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`);
-else rmSync(adsPath, { force: true });
 
 // Every generated page: directories holding an index.html (the 404 page aside).
 function walk(dir, prefix = "") {

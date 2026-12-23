@@ -12,7 +12,7 @@ deploys `main` on its own and stays as the fallback.
   `cleanUrls` and `trailingSlash: false`, and `404-page` serves `404.html`
   with a 404.
 - `.github/workflows/cloudflare.yml` builds with the same public settings as
-  the Vercel project (site URL, AdSense client) and deploys on every push to
+  the Vercel project (site URL) and deploys on every push to
   `main` that touches `apps/web/`. If a Vercel environment variable changes,
   change it there too. It needs the repo secret `CLOUDFLARE_API_TOKEN`
   (account token, Workers Scripts: Edit).

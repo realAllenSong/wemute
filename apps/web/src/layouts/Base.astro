@@ -4,7 +4,7 @@ import Sidebar from "../components/Sidebar.astro";
 import Footer from "../components/Footer.astro";
 import Consent from "../components/Consent.astro";
 import { HTML_LANG, OG_LOCALE, type Locale } from "../data/locale";
-import { ADS, GA_ID, INDEXABLE, VERCEL_ANALYTICS, absolute, alternates } from "../lib/site";
+import { GA_ID, INDEXABLE, VERCEL_ANALYTICS, absolute, alternates } from "../lib/site";
 
 interface Props {
   locale: Locale;
@@ -62,17 +62,6 @@ const bingVerification = (import.meta.env.PUBLIC_BING_SITE_VERIFICATION as strin
 
     {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
 
-    {ADS.enabled && <meta name="google-adsense-account" content={ADS.client} />}
-    {
-      ADS.enabled && (
-        <script
-          is:inline
-          async
-          crossorigin="anonymous"
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADS.client}`}
-        />
-      )
-    }
     {VERCEL_ANALYTICS && <script is:inline defer src="/_vercel/insights/script.js" />}
   </head>
   <body>

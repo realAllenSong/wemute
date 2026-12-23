@@ -1,7 +1,7 @@
 import { text, type Text } from "./locale";
 
 export const SITE_NAME = "Wemute";
-export const UPDATED = "2026-10-12";
+export const UPDATED = "2026-12-23";
 
 // Operator details shown on legal pages. Set PUBLIC_CONTACT_EMAIL at build time;
 // the pages state plainly when it is missing instead of inventing an address.
@@ -63,8 +63,8 @@ export const HOME = {
     {
       q: text("Is Wemute really free?", "Wemute 真的免费吗？"),
       a: text(
-        "Yes. There is no account, trial or watermark. The site is supported by a small number of clearly labelled ads placed away from the tools.",
-        "是的。无需账号，没有试用期，也没有水印。网站依靠少量明确标注、且远离工具区域的广告维持运营。",
+        "Yes. There is no account, no trial, no watermark and no ads.",
+        "是的。无需账号，没有试用期，没有水印，也没有广告。",
       ),
     },
     {
@@ -98,13 +98,13 @@ export const LEGAL: LegalPage[] = [
     slug: "privacy",
     metaTitle: text("Privacy Policy | Wemute", "隐私政策 | Wemute"),
     metaDescription: text(
-      "How Wemute keeps your files on your device, and what limited website data is used for optional analytics and advertising.",
-      "Wemute 如何让你的文件留在本机，以及可选的统计和广告会使用哪些有限的网站数据。",
+      "How Wemute keeps your files on your device, and what limited website data is used for optional analytics.",
+      "Wemute 如何让你的文件留在本机，以及可选的访问统计会使用哪些有限的网站数据。",
     ),
     title: text("Privacy Policy", "隐私政策"),
     intro: text(
-      "Wemute is built so that the file work happens on your device. This policy separates that core processing from the limited data a public website needs to run and pay for itself.",
-      "Wemute 的设计让文件处理在你的设备上完成。本政策将这一核心处理与公开网站运营和维持所需的有限数据区分开来。",
+      "Wemute is built so that the file work happens on your device. This policy separates that core processing from the limited data a public website needs to run.",
+      "Wemute 的设计让文件处理在你的设备上完成。本政策将这一核心处理与公开网站运营所需的有限数据区分开来。",
     ),
     sections: [
       {
@@ -126,13 +126,6 @@ export const LEGAL: LegalPage[] = [
         body: text(
           "If you agree, Google Analytics records anonymous page views and counts of conversions (for example, '3 files converted to JPG'). It never receives file names, contents or sizes tied to a file. Declining has no effect on any tool.",
           "在你同意的情况下，Google Analytics 会记录匿名的页面访问和转换次数（例如“3 个文件转换为 JPG”）。它不会收到文件名、内容或与具体文件关联的大小。拒绝不会影响任何工具的使用。",
-        ),
-      },
-      {
-        heading: text("Advertising", "广告"),
-        body: text(
-          "Wemute shows Google AdSense ads on explanatory sections of the site. Google and its partners may use cookies to serve and measure ads; where required, you are asked for consent first and can change your choice through Cookie settings in the footer. Ads are never shown inside the converter.",
-          "Wemute 在网站的说明性内容区域展示 Google AdSense 广告。Google 及其合作伙伴可能使用 Cookie 来投放和衡量广告；在法律要求的地区会先征得你的同意，你也可以通过页脚的“Cookie 设置”修改选择。转换器内部不会显示广告。",
         ),
       },
       {
@@ -210,8 +203,8 @@ export const LEGAL: LegalPage[] = [
       {
         heading: text("Principles", "原则"),
         body: text(
-          "Sensible defaults, batches first, no accounts, no watermarks, and ads kept well away from the tools.",
-          "合理的默认设置、批量优先、无需账号、没有水印，广告远离工具区域。",
+          "Sensible defaults, batches first, no accounts, no watermarks, no ads.",
+          "合理的默认设置、批量优先、无需账号、没有水印、没有广告。",
         ),
       },
       {

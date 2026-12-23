@@ -30,4 +30,4 @@ steps, use cases and at least one tool-specific FAQ in both languages). The
 page, sitemap entry, footer link, `llms.txt` line and structured data are
 generated from it. `npm test` checks completeness and link integrity.
 
-See [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) for domain, search and advertising setup.
+See [PUBLIC_LAUNCH.md](PUBLIC_LAUNCH.md) for domain and search setup.

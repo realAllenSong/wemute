@@ -561,24 +561,6 @@ h1 {
   font-size: 16px;
 }
 
-/* ads: clearly labelled, never beside controls, height reserved */
-.ad {
-  margin: 96px 0 0;
-  padding: 14px;
-  min-height: 120px;
-  border: 1.5px dashed var(--dash);
-  border-radius: 22px;
-}
-.ad__label {
-  display: block;
-  margin-bottom: 8px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 /* faq */
 .faq {
   display: grid;
@@ -1947,9 +1929,6 @@ h1 {
   .fact .fact__n {
     font-size: 44px;
   }
-  .ad {
-    margin-top: 64px;
-  }
   .faq {
     margin-top: 24px;
   }
@@ -2546,13 +2525,6 @@ h1 {
   font-size: 14px;
   font-weight: 750;
   text-decoration: none;
-}
-.below__side .ad {
-  margin: 0;
-  min-height: 280px;
-}
-.page > .ad {
-  margin: 28px 0 0;
 }
 .mac {
   background: linear-gradient(160deg, var(--cobalt-soft), transparent 70%), var(--glass);

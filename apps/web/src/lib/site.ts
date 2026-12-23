@@ -6,19 +6,6 @@ const configured = process.env.WEMUTE_SITE_URL?.trim();
 /** Only a build with an explicit public origin may be indexed. */
 export const INDEXABLE = Boolean(configured) && !/localhost|127\.0\.0\.1/.test(configured ?? "");
 
-export const ADS = (() => {
-  const client = process.env.PUBLIC_ADSENSE_CLIENT?.trim() ?? "";
-  const enabled = process.env.PUBLIC_ADSENSE_ENABLED === "true" && /^ca-pub-\d{10,}$/.test(client);
-  return {
-    enabled,
-    client,
-    slots: {
-      content: process.env.PUBLIC_ADSENSE_SLOT_CONTENT?.trim() ?? "",
-      footer: process.env.PUBLIC_ADSENSE_SLOT_FOOTER?.trim() ?? "",
-    },
-  };
-})();
-
 export const GA_ID = (() => {
   const value = process.env.PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
   return /^G-[A-Z0-9]+$/.test(value) ? value : "";

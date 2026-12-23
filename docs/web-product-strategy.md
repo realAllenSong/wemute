@@ -28,6 +28,8 @@ This split avoids browser pretending to be a workstation. WebCodecs exposes brow
 
 ## Monetization reality
 
+> 2026-12-23: the owner dropped AdSense. The site carries no ads; the notes below are history.
+
 There are two different Google/Meta products in the idea:
 
 - **Google AdSense** is publisher revenue: Wemute shows ads and may earn money.

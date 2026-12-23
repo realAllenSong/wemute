@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import AdSlot from "./AdSlot.astro";
 import Faq from "./Faq.astro";
 import MacPromo from "./MacPromo.astro";
 import Converter from "./converter/Converter.tsx";
@@ -79,7 +78,6 @@ const popular: Tool[] = [
             {popular.map((tool) => <a href={localePath(locale, tool.slug)}>{tool.name[locale]}</a>)}
           </div>
         </section>
-        <AdSlot locale={locale} placement="content" />
         <MacPromo locale={locale} />
       </div>
     </div>

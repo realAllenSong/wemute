@@ -34,7 +34,6 @@ const en = {
   about: "About",
   cookieSettings: "Cookie settings",
   breadcrumbHome: "Home",
-  advertisement: "Advertisement",
   updated: "Updated",
 
   // tool page sections
@@ -175,7 +174,6 @@ const zh: typeof en = {
   about: "关于",
   cookieSettings: "Cookie 设置",
   breadcrumbHome: "首页",
-  advertisement: "广告",
   updated: "更新于",
 
   howItWorks: "使用步骤",

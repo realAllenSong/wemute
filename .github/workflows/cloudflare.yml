@@ -27,9 +27,6 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       # The public build settings of the Vercel project; they end up in the pages.
       WEMUTE_SITE_URL: https://wemute.entropinia.com
-      PUBLIC_ADSENSE_ENABLED: "true"
-      PUBLIC_ADSENSE_CLIENT: ca-pub-3038381120098203
-      ADSENSE_PUBLISHER_ID: pub-3038381120098203
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

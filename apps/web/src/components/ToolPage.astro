@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import AdSlot from "./AdSlot.astro";
 import Faq from "./Faq.astro";
 import MacPromo from "./MacPromo.astro";
 import Converter from "./converter/Converter.tsx";
@@ -146,11 +145,8 @@ const picker = buildPicker(TOOLS, locale);
           </div>
         </section>
 
-        <AdSlot locale={locale} placement="content" />
         <MacPromo locale={locale} />
       </div>
     </div>
-
-    <AdSlot locale={locale} placement="footer" />
   </main>
 </Base>
