@@ -86,6 +86,9 @@ zone (or with `WEMUTE_REGION=cn`; `WEMUTE_REGION=global` turns it off) read thos
 feeds before the Info.plist feed (`src/wemute/update_feeds.py`). Sparkle still checks
 every download against `SUPublicEDKey`. Other Macs read only the Info.plist feed.
 
+Homebrew. After publishing, set `version` and `sha256` (of the release zip) in
+`packaging/homebrew/wemute.rb` and copy it to `Casks/` in `realAllenSong/homebrew-tap`.
+
 How updates reach people (`src/wemute/updater.py`, the way ASMO does it). A quiet check
 8 seconds after launch and every 4 hours; Sparkle downloads and checks the update in the
 background (`SUAutomaticallyUpdate`, `SUEnableAutomaticChecks` and
