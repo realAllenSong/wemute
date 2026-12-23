@@ -6,13 +6,16 @@ PROJECT_DIR="${SCRIPT_DIR:h}"
 APP_PATH="${PROJECT_DIR}/dist/Wemute.app"
 LOCAL_ONLY=0
 SKIP_BUILD=0
+DMG_ONLY=0
 
 for argument in "$@"; do
   case "$argument" in
     --local) LOCAL_ONLY=1 ;;
     --skip-build) SKIP_BUILD=1 ;;
+    # The app in dist/ is signed and notarized already: only the disk image and the feed are left.
+    --dmg-only) SKIP_BUILD=1; DMG_ONLY=1 ;;
     *)
-      echo "Usage: $0 [--local] [--skip-build]" >&2
+      echo "Usage: $0 [--local] [--skip-build] [--dmg-only]" >&2
       exit 2
       ;;
   esac
@@ -40,15 +43,41 @@ if [[ "$BUILD_NUMBER" != "$VERSION" ]]; then
 fi
 RELEASE_DIR="${PROJECT_DIR}/dist/releases"
 mkdir -p "$RELEASE_DIR"
+# A build that stops half way must not leave the last release under the fixed name.
+rm -f "$RELEASE_DIR/Wemute.dmg"
 
 create_dmg() {
   local suffix="$1"
   local dmg_path="${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64${suffix}.dmg"
+  local work; work="$(mktemp -d)"
+  # Laid out under a one-time volume name and renamed at the end: once Wemute has run from
+  # /Volumes/Wemute, macOS (App Management) refuses to write an app to that path again.
+  local once="Wemute-$(openssl rand -hex 4)"
   # dmgbuild lays the window out itself, without opening Finder.
   uv tool run --from "dmgbuild==1.6.5" dmgbuild -s "$PROJECT_DIR/packaging/dmg_settings.py" \
     -D app="$APP_PATH" -D root="$PROJECT_DIR" \
     -D icon="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP_PATH/Contents/Info.plist")" \
-    "Wemute" "$dmg_path" >&2
+    "$once" "$work/draft.dmg" >&2
+  hdiutil attach -quiet -nobrowse -noautoopen -readwrite "$work/draft.dmg" >&2
+  local device; device="$(diskutil info -plist "/Volumes/$once" | plutil -extract DeviceIdentifier raw -)"
+  diskutil rename "$device" Wemute >&2
+  hdiutil detach "$device" >&2
+  rm -f "$dmg_path"
+  hdiutil convert "$work/draft.dmg" -quiet -format ULFO -o "$dmg_path" >&2  # LZFSE: opens faster
+  # dmgbuild ignores a failed copy, and Apple notarizes an empty image without a word. The image
+  # must hold the very app that was built, with its seal intact.
+  mkdir "$work/mount"
+  hdiutil attach -quiet -nobrowse -noautoopen -readonly -mountpoint "$work/mount" "$dmg_path" >&2
+  local good=1
+  diff -rq --no-dereference "$APP_PATH" "$work/mount/Wemute.app" >&2 || good=0
+  codesign --verify --deep --strict "$work/mount/Wemute.app" >&2 || good=0
+  hdiutil detach "$work/mount" >&2
+  rm -rf "$work"
+  if [[ "$good" != "1" ]]; then
+    rm -f "$dmg_path"
+    echo "The app on the disk image is not the app that was built." >&2
+    exit 1
+  fi
   print -r -- "$dmg_path"
 }
 
@@ -60,16 +89,18 @@ if [[ "$LOCAL_ONLY" == "1" ]]; then
   exit 0
 fi
 
+APP_ZIP="${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64.zip"
+if [[ "$DMG_ONLY" != "1" ]]; then
 "$PROJECT_DIR/scripts/sign-macos.sh" "$APP_PATH"
 
 # First notarize and staple the app itself, then place that stapled app inside
 # the final disk image. This keeps offline Gatekeeper verification reliable.
-APP_ZIP="${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64.zip"
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$APP_ZIP"
 xcrun notarytool submit "$APP_ZIP" --keychain-profile "$WEMUTE_NOTARY_PROFILE" --wait
 xcrun stapler staple "$APP_PATH"
 xcrun stapler validate "$APP_PATH"
 ditto -c -k --sequesterRsrc --keepParent "$APP_PATH" "$APP_ZIP"
+fi
 "$PROJECT_DIR/scripts/audit-macos-bundle.sh" "$APP_PATH" notarized
 
 DMG_PATH="$(create_dmg '')"

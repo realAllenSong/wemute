@@ -1,5 +1,14 @@
 [
   {
+    "version": "0.9.7",
+    "en": [
+      "Double-click Wemute in the downloaded disk image: it installs itself and opens."
+    ],
+    "zh": [
+      "打开下载的安装包，双击 Wemute，它会自己装好并打开。"
+    ]
+  },
+  {
     "version": "0.9.6",
     "en": [
       "The welcome guide lets you try the three steps yourself: drag the photos in, pick a format, press Convert.",

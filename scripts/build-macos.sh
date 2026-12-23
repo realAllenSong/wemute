@@ -25,6 +25,7 @@ uv run pyinstaller \
   --osx-bundle-identifier com.wemute.app \
   --paths src \
   --additional-hooks-dir scripts/pyinstaller-hooks \
+  --runtime-hook packaging/mover/runtime_hook.py \
   --exclude-module PySide6.QtWebEngineCore \
   --exclude-module PySide6.QtWebEngineQuick \
   --exclude-module PySide6.QtWebEngineWidgets \
@@ -70,6 +71,10 @@ if [[ -d "$SPARKLE_RUNTIME/Sparkle.framework" ]]; then
   mkdir -p dist/Wemute.app/Contents/Resources/wemute/sparkle
   cp "$SPARKLE_RUNTIME/LICENSE.txt" "$SPARKLE_RUNTIME/BUILD_INFO.txt" dist/Wemute.app/Contents/Resources/wemute/sparkle/
 fi
+# The window that moves Wemute out of the disk image (src/wemute/relocate.py).
+xcrun swiftc -O -parse-as-library -target arm64-apple-macos14.0 \
+  packaging/mover/Mover.swift -o dist/Wemute.app/Contents/MacOS/Mover
+strip -x dist/Wemute.app/Contents/MacOS/Mover
 codesign --force --deep --sign - dist/Wemute.app
 # PyInstaller and codesign rewrite Mach-O load commands/signatures after wheel
 # installation, so mlx-audio-io's original RECORD digest is intentionally no

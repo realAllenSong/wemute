@@ -140,7 +140,7 @@ wemute actions                                       # 列出所有工具的 id
 ## 安装
 
 1. 从[最新版本](https://github.com/realAllenSong/wemute/releases/latest)下载 `.dmg` 安装包。
-2. 打开 DMG，把 Wemute 拖进"应用程序"。
+2. 打开 DMG，双击 Wemute，它会自己装好并打开。
 3. 把文件拖进窗口。
 
 需要 macOS 14 或更高版本，Apple 芯片。Wemute 使用 Developer ID 签名、经过 Apple 公证，打开时不会有警告，之后会自动更新。

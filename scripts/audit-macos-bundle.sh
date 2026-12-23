@@ -13,6 +13,7 @@ fi
 
 for required in \
   "$APP_PATH/Contents/MacOS/Wemute" \
+  "$APP_PATH/Contents/MacOS/Mover" \
   "$APP_PATH/Contents/Resources/wemute/runtime/bin/ffmpeg" \
   "$APP_PATH/Contents/Resources/wemute/runtime/bin/ffprobe" \
   "$APP_PATH/Contents/Resources/wemute/runtime/NOTICE.txt" \

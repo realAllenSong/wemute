@@ -184,7 +184,7 @@ Integrations › AI agent skill** teaches Claude Code and Codex the commands.
 
 1. Download the `.dmg` from the
    [latest release](https://github.com/realAllenSong/wemute/releases/latest).
-2. Open it and drag Wemute to Applications.
+2. Open it and double-click Wemute. It installs itself and opens.
 3. Drop files on the window.
 
 Wemute needs macOS 14 or later on Apple Silicon. It is signed with a Developer

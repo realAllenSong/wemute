@@ -2,6 +2,17 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.7
+
+### Highlights
+
+- Double-click Wemute in the downloaded disk image: it installs itself and opens.
+
+### Details
+
+- The disk image is ejected once Wemute is open.
+- If Wemute is already open, the installer asks before it quits it. A newer version is never replaced by an older one.
+
 ## v0.9.6
 
 ### Highlights

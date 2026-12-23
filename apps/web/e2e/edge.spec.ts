@@ -142,5 +142,5 @@ test("Download for Mac downloads the DMG directly and says what to do next", asy
   const [download] = await Promise.all([page.waitForEvent("download"), link.click()]);
   expect(download.suggestedFilename()).toBe("Wemute.dmg");
   await expect(page).toHaveURL(/\/zh\/?$/);
-  await expect(page.locator("[data-mac-status]")).toHaveText(/拖进「应用程序」/);
+  await expect(page.locator("[data-mac-status]")).toHaveText(/双击 Wemute/);
 });

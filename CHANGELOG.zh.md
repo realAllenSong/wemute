@@ -2,6 +2,17 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.9.7
+
+### 亮点
+
+- 打开下载的安装包，双击 Wemute，它会自己装好并打开。
+
+### 细节
+
+- Wemute 打开后，安装盘会自动推出。
+- 如果 Wemute 正开着，会先问你再退出。不会用旧版本盖掉更新的版本。
+
 ## v0.9.6
 
 ### 亮点

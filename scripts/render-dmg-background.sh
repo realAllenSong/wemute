@@ -6,7 +6,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 chrome="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 for scale in 1 2; do
-  "$chrome" --headless --user-data-dir="$work/profile" --hide-scrollbars --window-size=660,420 \
+  "$chrome" --headless --user-data-dir="$work/profile" --hide-scrollbars --window-size=560,400 \
     --force-device-scale-factor=$scale --screenshot="$work/$scale.png" "file://$PWD/packaging/dmg-background.html" 2>/dev/null
 done
 sips -s dpiWidth 144 -s dpiHeight 144 "$work/2.png" >/dev/null

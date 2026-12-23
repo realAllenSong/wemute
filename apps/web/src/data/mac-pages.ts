@@ -30,8 +30,8 @@ export interface MacPage {
 
 const STEPS_INSTALL = [
   text(
-    "Download Wemute.dmg, drag Wemute to Applications and open it. It is signed and notarized by Apple.",
-    "下载 Wemute.dmg，把 Wemute 拖进“应用程序”后打开。安装包已经过 Apple 签名和公证。",
+    "Download Wemute.dmg, open it and double-click Wemute. It installs itself and opens. It is signed and notarized by Apple.",
+    "下载并打开 Wemute.dmg，双击 Wemute，它会自己装好并打开。安装包已经过 Apple 签名和公证。",
   ),
 ];
 

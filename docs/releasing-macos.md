@@ -52,6 +52,12 @@ notarization tickets.
 The release should still be installed and exercised from the DMG in a fresh
 macOS account with no Homebrew, Python, or model cache before publishing.
 
+Double-clicking Wemute on the disk image installs it: `src/wemute/relocate.py` hands over to a
+small native window (`packaging/mover/Mover.swift`) before the rest of the app loads. It copies the
+app into Applications, checks the signature, opens it and ejects the image.
+To try it without touching the installed copy, set `WEMUTE_INSTALL_INTO=<folder>` and start
+`Contents/MacOS/Wemute` on the mounted image. `Mover --render <folder>` draws every state.
+
 The installer window is laid out by `packaging/dmg_settings.py` (dmgbuild, run through
 `uv tool run`). After editing `packaging/dmg-background.html`, run
 `scripts/render-dmg-background.sh`. Do not turn on `hide_extensions`: it writes Finder
