@@ -192,6 +192,7 @@ ApplicationWindow {
     FileDialog {
         id: fileDialog
         title: window.tr("choose_files")
+        objectName: "fileDialog"
         fileMode: FileDialog.OpenFiles
         onAccepted: jobController.addUrls(selectedFiles)
     }
@@ -209,7 +210,7 @@ ApplicationWindow {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.top: parent.top
-        height: window.chromeHeight + 14
+        height: window.chromeHeight + 18
         z: 4
 
         DragHandler {
@@ -236,9 +237,9 @@ ApplicationWindow {
             id: toolbarRight
             visible: !welcome.shown
             anchors.right: parent.right
-            anchors.rightMargin: 12
-            anchors.verticalCenter: parent.top
-            anchors.verticalCenterOffset: window.chromeHeight / 2 + 1
+            anchors.rightMargin: 16
+            anchors.top: parent.top
+            anchors.topMargin: 12
             spacing: 6
 
             // Downloaded and checked in the background: one click installs it and reopens.
@@ -287,6 +288,8 @@ ApplicationWindow {
         anchors.fill: parent
         anchors.topMargin: titleBar.height
         visible: window.phase === "empty"
+        // Handlers see clicks through whatever is on top, so the guide switches this off.
+        enabled: !welcome.shown
 
         HoverHandler { cursorShape: Qt.PointingHandCursor }
         TapHandler { onTapped: fileDialog.open() }
@@ -378,6 +381,7 @@ ApplicationWindow {
         anchors.rightMargin: 28
         anchors.bottomMargin: 28
         visible: window.phase !== "empty"
+        enabled: !welcome.shown
 
         // The glass is translucent, so its shadow is cut out underneath it.
         Item {

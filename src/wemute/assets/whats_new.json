@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.6",
+    "en": [
+      "The welcome guide lets you try the three steps yourself: drag the photos in, pick a format, press Convert.",
+      "Fixed: clicking in the welcome guide opened a file picker."
+    ],
+    "zh": [
+      "欢迎引导里的三步可以亲手试：把照片拖进去，选格式，点“开始转换”。",
+      "修复：在欢迎引导里点击，会弹出选择文件的窗口。"
+    ]
+  },
+  {
     "version": "0.9.5",
     "en": [
       "New here? The first launch now asks for your language, shows how Wemute works in three steps, and lets you set your photo format and save folder.",

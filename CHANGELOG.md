@@ -2,6 +2,19 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.6
+
+### Highlights
+
+- The welcome guide lets you try the three steps yourself: drag the photos in,
+  pick a format, press Convert.
+- Fixed: clicking in the welcome guide opened a file picker.
+
+### Details
+
+- Continue now takes the demo one step at a time, instead of it playing on its own.
+- Search tools and Settings sit a little lower in the window.
+
 ## v0.9.5
 
 ### Highlights

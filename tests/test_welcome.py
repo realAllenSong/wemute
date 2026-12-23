@@ -57,7 +57,10 @@ def run(self=None):
     if "jpg" in steps:
         prop("jobController").setDefaultFormat("image", "JPEG")
     if "walk" in steps:
-        for _ in range(4):
+        # Language, the demo's three steps, what it converts, settings.
+        for _ in range(20):
+            if not guide.property("shown"):
+                break
             QMetaObject.invokeMethod(guide, "go", Q_ARG("QVariant", 1))
     if "back" in steps:
         # Return on a focused Back goes back; it must not continue.
@@ -73,6 +76,59 @@ def run(self=None):
         out["page_after_back"] = guide.property("page")
         QTest.keyClick(root, Qt.Key.Key_Return)
         out["page_after_return"] = guide.property("page")
+    if "mouse" in steps:
+        # Real clicks all over every page: none may reach the drop area underneath.
+        from PySide6.QtCore import QPoint, QPointF, Qt
+        from PySide6.QtTest import QTest
+        def click(x, y):
+            QTest.mouseClick(root, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier, QPoint(int(x), int(y)))
+        def click_item(name):
+            item = root.findChild(QObject, name)
+            at = item.mapToScene(QPointF(item.width() / 2, item.height() / 2))
+            click(at.x(), at.y())
+        dialog = root.findChild(QObject, "fileDialog")
+        opened = []
+        for page in range(4):
+            if opened:
+                break
+            for x in range(20, root.width(), 90):
+                for y in range(60, root.height() - 90, 60):
+                    # The folder choice on the last page opens its own dialog on purpose.
+                    if page == 3 and x > root.width() / 2:
+                        continue
+                    QMetaObject.invokeMethod(guide, "openAt", Q_ARG("QVariant", page), Q_ARG("QVariant", 0))
+                    click(x, y)
+                    if dialog.property("visible"):
+                        opened.append([page, x, y])
+                        break
+                if opened:
+                    break
+        out["opened_by_clicks"] = opened
+        demo = root.findChild(QObject, "welcomeDemo")
+        QMetaObject.invokeMethod(guide, "openAt", Q_ARG("QVariant", 1), Q_ARG("QVariant", 0))
+        QTest.qWait(900)
+        demo_stages = []
+        photos = root.findChild(QObject, "demoPhotos")
+        at = photos.mapToScene(QPointF(photos.width() / 2, photos.height() - 40))
+        # A short drag upwards, the way someone would really bring files in.
+        start = QPoint(int(at.x()), int(at.y()))
+        left, none = Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier
+        QTest.mousePress(root, left, none, start)
+        for step in range(1, 9):
+            QTest.mouseMove(root, start - QPoint(0, step * 12), 15)
+        QTest.mouseRelease(root, left, none, start - QPoint(0, 96))
+        QTest.qWait(700)
+        demo_stages.append(demo.property("stage"))
+        click_item("demoPill")
+        QTest.qWait(400)
+        demo_stages.append(demo.property("stage"))
+        click_item("demoMenu")
+        QTest.qWait(400)
+        demo_stages.append(demo.property("stage"))
+        click_item("demoButton")
+        demo_stages.append(demo.property("stage"))
+        out["demo_stages"] = demo_stages
+        out["demo_format"] = demo.property("format")
     if "samples" in steps:
         prop("welcomeGuide").trySamples()
         QMetaObject.invokeMethod(guide, "finish")
@@ -181,3 +237,11 @@ def test_walking_through_ends_it_and_opening_a_file_postpones_it(tmp_path: Path)
 def test_return_presses_the_focused_button_else_continues(tmp_path: Path) -> None:
     result = launch(tmp_path, "back", "--language", "en")
     assert result["page_after_back"] == 2 and result["page_after_return"] == 3
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="the app runs on macOS")
+def test_clicks_stay_in_the_guide_and_the_demo_answers_them(tmp_path: Path) -> None:
+    result = launch(tmp_path, "mouse", "--language", "zh")
+    assert result["opened_by_clicks"] == []
+    assert result["demo_stages"] == [1, 2, 3, 4] and result["demo_format"] == "PNG"
+    assert result["shown_at_end"]

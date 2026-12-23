@@ -110,7 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--qa-compress", metavar="KIND:KB", help=argparse.SUPPRESS)
     parser.add_argument("--show-shortcuts", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--show-whats-new", action="store_true", help=argparse.SUPPRESS)
-    # PAGE is 1 to 4; 2.1 to 2.3 are the steps of its demo.
+    # PAGE is 1 to 4; 2.1 to 2.6 are the stages of its demo.
     parser.add_argument("--show-welcome", metavar="PAGE", help=argparse.SUPPRESS)
     parser.add_argument("--window-size", metavar="WxH", help=argparse.SUPPRESS)
     parser.add_argument("--qa-update-ready", metavar="VERSION", help=argparse.SUPPRESS)

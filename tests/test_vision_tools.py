@@ -178,7 +178,9 @@ def test_image_menu_has_sections_columns_and_variant_chips(tmp_path: Path) -> No
         assert group["extra"] == ""
         entries = group["entries"]
         headers = [entry["header"] for entry in entries if entry.get("header")]
-        assert headers[:4] == ["格式", "压缩", "照片工具", "识别与整理"]
+        # 压缩 joins whichever column is shorter, which depends on the tools offered.
+        assert headers.count("压缩") == 1
+        assert [header for header in headers if header != "压缩"][:3] == ["格式", "照片工具", "识别与整理"]
         assert sum(entry.get("columnBreak") is True for entry in entries) == 1
         grid = next(entry for entry in entries if entry.get("grid"))
         assert [chip["label"] for chip in grid["grid"]][:3] == ["WebP", "JPEG", "PNG"]

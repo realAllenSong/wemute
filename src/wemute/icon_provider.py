@@ -10,6 +10,7 @@ from PySide6.QtSvg import QSvgRenderer
 # Lucide-style stroke icons on a 24 px grid (ISC-licensed shapes). Requested as
 # ``image://icons/<name>`` or ``image://icons/<name>/<rrggbb>`` to tint them.
 ICON_PATHS: dict[str, str] = {
+    "arrow-down": '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
     "arrow-right": '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
     "chevron-down": '<path d="m6 9 6 6 6-6"/>',
     "chevron-right": '<path d="m9 18 6-6-6-6"/>',

@@ -22,14 +22,15 @@ FocusScope {
         i18n.language
         return i18n.t(key)
     }
-    // QA: open on one step of the demo.
-    function openAt(at, step) {
+    // QA: open on one stage of the demo.
+    function openAt(at, stage) {
         open(at)
-        demo.hold(step)
+        demo.goTo(stage < 1 ? 0 : (stage < 3 ? 1 : 2))
+        demo.stage = stage
     }
     function open(at) {
         page = Math.max(0, Math.min(pageCount - 1, at || 0))
-        demo.restart()
+        demo.goTo(0)
         shown = true
         home.forceActiveFocus()
     }
@@ -41,6 +42,16 @@ FocusScope {
         closed()
     }
     function go(step) {
+        // On the how-to page each press is one of its three steps.
+        if (page === 1 && step > 0 && demo.advance()) {
+            home.forceActiveFocus()
+            return
+        }
+        if (page === 1 && step < 0 && demo.step > 0) {
+            demo.goTo(demo.done ? 2 : demo.step - 1)
+            home.forceActiveFocus()
+            return
+        }
         const target = page + step
         if (target >= pageCount) {
             finish()
@@ -48,9 +59,10 @@ FocusScope {
         }
         if (target < 0)
             return
+        // Forward starts the demo over; back finds it as it was left.
+        if (target === 1 && step > 0)
+            demo.goTo(0)
         page = target
-        if (page === 1)
-            demo.restart()
         home.forceActiveFocus()
     }
 
@@ -271,7 +283,6 @@ FocusScope {
         // ── 2 how it works ───────────────────────────────────────────────
 
         Page {
-            id: howPage
             index: 1
             Title { text: guide.tr("welcome_how_title") }
             Lead { text: guide.tr("welcome_how_lead") }
@@ -284,21 +295,34 @@ FocusScope {
                 ColumnLayout {
                     Layout.preferredWidth: guide.compact ? 230 : 290
                     Layout.maximumWidth: Layout.preferredWidth
-                    spacing: 6
+                    spacing: 18
                     Repeater {
                         model: 3
                         Rectangle {
                             id: stepRow
                             required property int index
-                            readonly property bool current: demo.step === index
+                            readonly property bool current: demo.step === index && !demo.done
+                            readonly property bool passed: demo.step > index || demo.done
                             Layout.fillWidth: true
                             implicitHeight: stepText.implicitHeight + 24
                             radius: 16
-                            color: current ? Theme.card : (stepHover.hovered ? Theme.hoverFill : "transparent")
+                            // Clear card colour, not "transparent" (clear black), which fades through grey.
+                            color: current ? Theme.card : (stepHover.hovered ? Theme.hoverFill : Qt.rgba(Theme.card.r, Theme.card.g, Theme.card.b, 0))
                             border.width: 1
                             border.color: current ? Theme.cardLine : "transparent"
                             activeFocusOnTab: true
-                            Keys.onSpacePressed: demo.hold(index)
+                            Behavior on color { ColorAnimation { duration: Theme.reduceMotion ? 0 : 200 } }
+                            Keys.onSpacePressed: demo.goTo(index)
+                            // One step leads to the next.
+                            Image {
+                                visible: stepRow.index < 2
+                                x: 18
+                                y: stepRow.height + 1
+                                width: 16
+                                height: 16
+                                sourceSize: Qt.size(16, 16)
+                                source: "image://icons/arrow-down/" + Theme.hex(stepRow.passed ? Theme.cobaltText : Theme.muted) + "/2.6"
+                            }
                             Rectangle {
                                 id: stepNumber
                                 x: 14
@@ -306,9 +330,18 @@ FocusScope {
                                 width: 24
                                 height: 24
                                 radius: 12
-                                color: stepRow.current ? Theme.cobalt : Theme.track
+                                color: stepRow.passed ? "#0F8F7E" : (stepRow.current ? Theme.cobalt : Theme.track)
+                                Image {
+                                    anchors.centerIn: parent
+                                    visible: stepRow.passed
+                                    width: 13
+                                    height: 13
+                                    sourceSize: Qt.size(13, 13)
+                                    source: "image://icons/check/ffffff/3.4"
+                                }
                                 Text {
                                     anchors.centerIn: parent
+                                    visible: !stepRow.passed
                                     text: stepRow.index + 1
                                     color: stepRow.current ? "#FFFFFF" : Theme.secondary
                                     font.family: Theme.latinFont
@@ -345,19 +378,19 @@ FocusScope {
                                 }
                             }
                             HoverHandler { id: stepHover; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: demo.hold(stepRow.index) }
+                            TapHandler { onTapped: demo.goTo(stepRow.index) }
                             Accessible.role: Accessible.Button
                             Accessible.name: guide.tr("welcome_step" + (index + 1)) + ". " + guide.tr("welcome_step" + (index + 1) + "_desc")
-                            Accessible.onPressAction: demo.hold(index)
+                            Accessible.onPressAction: demo.goTo(index)
                         }
                     }
                 }
 
                 WelcomeDemo {
                     id: demo
+                    objectName: "welcomeDemo"
                     Layout.fillWidth: true
-                    Layout.preferredHeight: guide.compact ? 270 : 330
-                    playing: guide.shown && howPage.current && guide.Window.active
+                    Layout.preferredHeight: guide.compact ? 290 : 354
                 }
             }
         }
@@ -631,7 +664,7 @@ FocusScope {
     WButton {
         anchors.right: parent.right
         anchors.rightMargin: 16
-        y: 8
+        y: 10
         kind: "ghost"
         fontSize: 14
         visible: guide.page < guide.pageCount - 1
@@ -700,7 +733,7 @@ FocusScope {
                 fontSize: 15
                 implicitHeight: 44
                 implicitWidth: Math.max(120, contentItem.children[0].implicitWidth + 48)
-                text: guide.tr(guide.page === guide.pageCount - 1 ? "welcome_start" : "welcome_next")
+                text: guide.tr(guide.page === guide.pageCount - 1 ? "welcome_start" : "welcome_next") + (guide.page === guide.pageCount - 1 ? "" : "  →")
                 onClicked: guide.go(1)
             }
         }

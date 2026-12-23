@@ -2,46 +2,102 @@ import QtQuick
 import QtQuick.Effects
 import "."
 
-// A small Wemute window that plays one conversion in three steps: photos land, the
-// sentence's format is changed to JPEG, the photos come out converted.
+// A small Wemute window to try the three steps on, at the reader's own pace. Whatever
+// glows can be clicked: the photos (or drag them in), the blue word, the button.
+// Continue does the same thing for them.
 Item {
     id: demo
-    property bool playing: false
-    property int step: 0
-    // Picked by hand: stay on that step.
-    property bool held: false
-    // Step 2: the menu is open first, then JPEG is chosen. Step 3: running, then done.
-    property bool settled: false
+    // 0 photos wait · 1 the sentence · 2 its menu is open · 3 format picked · 4 converting · 5 done
+    property int stage: 0
+    property string format: "WebP"
+    // The step the reader is on: 0 drop, 1 the sentence, 2 convert.
+    readonly property int step: stage === 0 ? 0 : (stage < 3 ? 1 : 2)
+    readonly property bool done: stage === 5
 
     readonly property var photos: ["fjord", "oranges", "cat"]
     readonly property bool narrow: width < 460
-    readonly property int cardSize: Math.min(narrow ? 92 : 116, (width - 72) / 3 - 12)
+    readonly property int cardSize: Math.min(narrow ? 88 : 112, (width - 72) / 3 - 12)
+    readonly property int move: Theme.reduceMotion ? 0 : 520
 
-    function show(next) {
-        step = next
-        settled = Theme.reduceMotion
-        settle.restart()
+    function goTo(step) {
+        autoPick.stop()
+        converting.stop()
+        if (step < 2)
+            format = "WebP"
+        else if (stage < 2)
+            format = "JPEG"
+        stage = [0, 1, 3][step]
     }
-    function restart() {
-        held = false
-        show(0)
+    function drop() { if (stage === 0) stage = 1 }
+    function pick(name) {
+        autoPick.stop()
+        format = name
+        stage = 3
     }
-    function hold(index) {
-        held = true
-        show(index)
+    function convert() {
+        if (stage !== 3)
+            return
+        stage = 4
+        converting.restart()
+    }
+    // Continue: one step on. False when there is nothing left to show here.
+    function advance() {
+        if (stage === 0)
+            drop()
+        else if (stage === 1) {
+            // Open the menu first, so it is clear where the format came from.
+            stage = 2
+            autoPick.restart()
+        } else if (stage === 2)
+            pick("JPEG")
+        else if (stage === 3)
+            convert()
+        else if (stage === 4) {
+            converting.stop()
+            stage = 5
+        } else
+            return false
+        return true
     }
 
-    Timer { id: settle; interval: demo.step === 0 ? 100 : 1500; onTriggered: demo.settled = true }
-    Timer {
-        id: advance
-        interval: demo.step === 0 ? 2600 : 3600
-        repeat: true
-        running: demo.playing && !demo.held
-        onTriggered: demo.show((demo.step + 1) % 3)
+    Timer { id: autoPick; interval: Theme.reduceMotion ? 500 : 850; onTriggered: demo.pick("JPEG") }
+    Timer { id: converting; interval: Theme.reduceMotion ? 300 : 1100; onTriggered: demo.stage = 5 }
+
+    function guideText(key) {
+        i18n.language
+        return i18n.t(key)
     }
 
-    Accessible.role: Accessible.Animation
-    Accessible.name: i18n.t("welcome_how_title")
+    // Says "this one": a ring that breathes out from the thing to click.
+    component Beacon: Rectangle {
+        id: beacon
+        property bool active: false
+        property real grow: 0
+        anchors.fill: parent
+        anchors.margins: -3 - 7 * grow
+        radius: 12 + 3 + 7 * grow
+        color: "transparent"
+        border.width: 2.5
+        border.color: Theme.cobaltText
+        opacity: active ? 0.75 * (1 - grow) : 0
+        visible: active
+        NumberAnimation on grow {
+            running: beacon.active && !Theme.reduceMotion
+            loops: Animation.Infinite
+            from: 0
+            to: 1
+            duration: 1300
+            easing.type: Easing.OutCubic
+        }
+    }
+    component Words: Text {
+        property bool quiet: false
+        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
+        color: quiet ? Theme.muted : Theme.text
+        font.family: Theme.font
+        font.pixelSize: demo.narrow ? 17 : 21
+        font.weight: Font.Bold
+    }
 
     RectangularShadow {
         anchors.fill: frame
@@ -54,11 +110,11 @@ Item {
     Rectangle {
         id: frame
         anchors.fill: parent
+        anchors.bottomMargin: 24
         radius: 22
         color: Theme.dark ? "#151B2B" : "#F8FAFF"
         border.width: 1
         border.color: Theme.dark ? Theme.panelLine : Theme.cardLine
-        clip: true
 
         Row {
             x: 16
@@ -72,6 +128,7 @@ Item {
 
         // Step 1: where files land.
         Rectangle {
+            id: dropZone
             anchors.fill: parent
             anchors.margins: 16
             anchors.topMargin: 36
@@ -79,16 +136,29 @@ Item {
             color: Theme.kindTint("image")
             border.width: 1.5
             border.color: Theme.kindLine("image")
-            opacity: demo.step === 0 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 200 } }
-            Text {
+            visible: opacity > 0
+            opacity: demo.stage === 0 ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: demo.move / 2 } }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { enabled: demo.stage === 0; onTapped: demo.drop() }
+            Column {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: parent.height * 0.14
-                text: guideText("ice_drop_title")
-                color: Theme.text
-                font.family: Theme.font
-                font.pixelSize: demo.narrow ? 18 : 22
-                font.weight: Font.ExtraBold
+                y: parent.height * (demo.narrow ? 0.1 : 0.14)
+                spacing: demo.narrow ? 6 : 10
+                Image {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: demo.narrow ? 24 : 32
+                    height: width
+                    sourceSize: Qt.size(32, 32)
+                    source: "image://icons/download/" + Theme.hex(Theme.cobaltText) + "/2.2"
+                }
+                Text {
+                    text: demo.guideText("ice_drop_title")
+                    color: Theme.text
+                    font.family: Theme.font
+                    font.pixelSize: demo.narrow ? 18 : 22
+                    font.weight: Font.ExtraBold
+                }
             }
         }
 
@@ -97,27 +167,32 @@ Item {
             id: sentence
             x: 24
             y: 38
+            z: 3
             spacing: 8
-            opacity: demo.step === 0 ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: 220 } }
-            Words { text: guideText("sentence_lead"); quiet: true }
-            Words { text: guideText("welcome_demo_count") }
-            Words { text: guideText("sentence_to"); quiet: true }
+            visible: opacity > 0
+            opacity: demo.stage === 0 ? 0 : 1
+            Behavior on opacity { NumberAnimation { duration: demo.move } }
+            Words { text: demo.guideText("sentence_lead"); quiet: true }
+            Words { text: demo.guideText("welcome_demo_count") }
+            Words { text: demo.guideText("sentence_to"); quiet: true }
             Rectangle {
                 id: pill
+                objectName: "demoPill"
+                readonly property bool live: demo.stage >= 1 && demo.stage <= 3
                 anchors.verticalCenter: parent.verticalCenter
-                readonly property bool jpg: demo.step === 2 || demo.settled
                 width: pillText.implicitWidth + 40
                 height: demo.narrow ? 32 : 38
                 radius: 12
-                color: Theme.pill
+                color: pillHover.hovered && live ? Theme.pillHover : Theme.pill
                 border.width: demo.step === 1 ? 2 : 1
                 border.color: demo.step === 1 ? Theme.cobaltText : Theme.kindLine("image")
+                Behavior on width { NumberAnimation { duration: demo.move / 3; easing.type: Easing.OutCubic } }
+                Beacon { active: demo.stage === 1 }
                 Text {
                     id: pillText
                     x: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: pill.jpg ? "JPEG" : "WebP"
+                    text: demo.format
                     color: Theme.cobaltText
                     font.family: Theme.latinFont
                     font.pixelSize: demo.narrow ? 17 : 21
@@ -132,26 +207,116 @@ Item {
                     sourceSize: Qt.size(12, 12)
                     source: "image://icons/chevron-down/" + Theme.hex(Theme.cobaltText) + "/3"
                 }
+                HoverHandler { id: pillHover; cursorShape: pill.live ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                TapHandler {
+                    enabled: pill.live
+                    onTapped: {
+                        autoPick.stop()
+                        demo.stage = demo.stage === 2 ? 1 : 2
+                    }
+                }
+                Accessible.role: Accessible.Button
+                Accessible.name: demo.format
+                Accessible.onPressAction: if (live) demo.stage = 2
             }
         }
 
-        // The photos: scattered as they land, then lined up.
+        // Step 3: the button.
+        Rectangle {
+            id: action
+            objectName: "demoButton"
+            readonly property bool live: demo.stage === 3
+            anchors.right: parent.right
+            anchors.rightMargin: 18
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 14
+            z: 2
+            width: actionText.implicitWidth + 34
+            height: 36
+            radius: 12
+            visible: opacity > 0
+            opacity: demo.stage === 0 || demo.done ? 0 : (demo.stage < 3 ? 0.4 : (demo.stage === 4 ? 0.6 : 1))
+            scale: demo.stage === 4 ? 0.96 : 1
+            Behavior on opacity { NumberAnimation { duration: demo.move / 2 } }
+            Behavior on scale { NumberAnimation { duration: 160 } }
+            gradient: Gradient {
+                GradientStop { position: 0; color: actionHover.hovered && action.live ? "#4D6AFF" : Theme.gradientTop }
+                GradientStop { position: 1; color: Theme.gradientBottom }
+            }
+            Beacon { active: action.live }
+            Text {
+                id: actionText
+                anchors.centerIn: parent
+                text: demo.guideText("start_convert")
+                color: "#FFFFFF"
+                font.family: Theme.font
+                font.pixelSize: 14
+                font.weight: Font.Bold
+            }
+            HoverHandler { id: actionHover; cursorShape: action.live ? Qt.PointingHandCursor : Qt.ArrowCursor }
+            TapHandler { enabled: action.live; onTapped: demo.convert() }
+            Accessible.role: Accessible.Button
+            Accessible.name: actionText.text
+            Accessible.onPressAction: demo.convert()
+        }
+        // Then what it did.
+        Rectangle {
+            x: 24
+            anchors.verticalCenter: action.verticalCenter
+            width: parent.width * 0.42
+            height: 6
+            radius: 3
+            color: Theme.track
+            opacity: demo.stage === 4 ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: demo.move / 3 } }
+            Rectangle {
+                height: parent.height
+                radius: 3
+                color: Theme.cobaltText
+                width: demo.stage >= 4 ? parent.width : 0
+                Behavior on width { enabled: demo.stage === 4; NumberAnimation { duration: converting.interval } }
+            }
+        }
+        Text {
+            x: 24
+            anchors.verticalCenter: action.verticalCenter
+            text: demo.guideText("welcome_demo_done")
+            color: Theme.teal
+            font.family: Theme.font
+            font.pixelSize: 15
+            font.weight: Font.Bold
+            opacity: demo.done ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: demo.move } }
+        }
+    }
+
+    // The photos: held at the edge of the window, then lined up inside it.
+    Item {
+        id: photoLayer
+        objectName: "demoPhotos"
+        anchors.fill: parent
+        property real dragX: 0
+        property real dragY: 0
+        readonly property bool waiting: demo.stage === 0
+
         Repeater {
             model: demo.photos
             Item {
                 id: photo
                 required property string modelData
                 required property int index
-                readonly property bool landed: demo.step > 0 || demo.settled
                 readonly property real slot: (frame.width - demo.cardSize * 3) / 4
+                readonly property real fanX: frame.width / 2 - width / 2 + (index - 1) * demo.cardSize * 0.62
+                readonly property real fanY: demo.height - height - (index === 1 ? 12 : 0)
                 width: demo.cardSize
-                height: demo.cardSize + 26
-                x: slot + index * (demo.cardSize + slot) + (landed ? 0 : 60)
-                y: landed ? (demo.step === 0 ? frame.height * 0.36 : frame.height - height - 60) : -height
-                rotation: Theme.reduceMotion ? 0 : (landed ? [-4, 2, -2][index] : 14)
-                Behavior on x { NumberAnimation { duration: Theme.reduceMotion ? 0 : 520 + photo.index * 130; easing.type: Easing.OutCubic } }
-                Behavior on y { NumberAnimation { duration: Theme.reduceMotion ? 0 : 520 + photo.index * 130; easing.type: Easing.OutBack; easing.overshoot: 0.8 } }
-                Behavior on rotation { NumberAnimation { duration: Theme.reduceMotion ? 0 : 620 } }
+                height: demo.cardSize + 24
+                z: photoLayer.waiting && index === 1 ? 1 : 0
+                x: photoLayer.waiting ? fanX + photoLayer.dragX : slot + index * (demo.cardSize + slot)
+                y: photoLayer.waiting ? fanY + photoLayer.dragY - (photoHover.hovered ? 8 : 0) : frame.height - height - 62
+                rotation: photoLayer.waiting ? [-9, 0, 9][index] : [-3, 1.5, -1.5][index]
+                Behavior on x { enabled: !dropDrag.active; NumberAnimation { duration: demo.move + photo.index * 90; easing.type: Easing.OutCubic } }
+                Behavior on y { enabled: !dropDrag.active; NumberAnimation { duration: demo.move + photo.index * 90; easing.type: Easing.OutCubic } }
+                Behavior on rotation { NumberAnimation { duration: demo.move } }
 
                 RectangularShadow {
                     anchors.fill: card
@@ -161,6 +326,7 @@ Item {
                     radius: 14
                     color: Theme.cardShadow
                 }
+                Beacon { active: photoLayer.waiting && photo.index === 1 && !dropDrag.active }
                 Rectangle {
                     id: card
                     anchors.fill: parent
@@ -168,6 +334,7 @@ Item {
                     color: Theme.card
                     border.width: 1
                     border.color: Theme.cardLine
+                    antialiasing: true
                     Image {
                         x: 6
                         y: 6
@@ -177,13 +344,14 @@ Item {
                         source: "../assets/samples/" + photo.modelData + ".png"
                         smooth: true
                         mipmap: true
+                        antialiasing: true
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 5
-                        text: demo.step === 2 && demo.settled ? ".jpg" : ".heic"
-                        color: demo.step === 2 && demo.settled ? Theme.teal : Theme.secondary
+                        anchors.bottomMargin: 4
+                        text: demo.done ? ({ "JPEG": ".jpg", "PNG": ".png", "WebP": ".webp" })[demo.format] : ".heic"
+                        color: demo.done ? Theme.teal : Theme.secondary
                         font.family: Theme.latinFont
                         font.pixelSize: 12
                         font.weight: Font.Bold
@@ -197,8 +365,8 @@ Item {
                     height: 26
                     radius: 13
                     color: "#0F8F7E"
-                    scale: demo.step === 2 && demo.settled ? 1 : 0
-                    Behavior on scale { NumberAnimation { duration: Theme.reduceMotion ? 0 : 260 + photo.index * 120; easing.type: Easing.OutBack } }
+                    scale: demo.done ? 1 : 0
+                    Behavior on scale { NumberAnimation { duration: demo.done ? demo.move / 2 + photo.index * 130 : 0; easing.type: Easing.OutBack } }
                     Image {
                         anchors.centerIn: parent
                         width: 14
@@ -210,105 +378,90 @@ Item {
             }
         }
 
-        // Step 2: the open format menu.
-        Rectangle {
-            x: Math.min(frame.width - width - 14, sentence.x + pill.x)
-            y: sentence.y + sentence.height + 6
-            width: 128
-            height: menuColumn.height + 12
-            radius: 14
-            color: Theme.menu
-            border.width: 1
-            border.color: Theme.menuLine
-            visible: opacity > 0
-            opacity: demo.step === 1 && (!demo.settled || Theme.reduceMotion) ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
-            Column {
-                id: menuColumn
-                x: 6
-                y: 6
-                width: parent.width - 12
-                Repeater {
-                    model: ["WebP", "JPEG", "PNG"]
-                    Rectangle {
-                        required property string modelData
-                        width: menuColumn.width
-                        height: 30
-                        radius: 9
-                        color: modelData === "JPEG" ? Theme.kindTint("image") : "transparent"
-                        Text {
-                            x: 12
-                            anchors.verticalCenter: parent.verticalCenter
-                            text: parent.modelData
-                            color: parent.modelData === "JPEG" ? Theme.cobaltText : Theme.text
-                            font.family: Theme.latinFont
-                            font.pixelSize: 14
-                            font.weight: Font.Bold
-                        }
+        // Click the photos or drag them up: both drop them in.
+        Item {
+            id: photoHandle
+            visible: photoLayer.waiting
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            width: demo.cardSize * 2.3
+            height: demo.cardSize + 36
+            HoverHandler { id: photoHover; cursorShape: dropDrag.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
+            TapHandler { onTapped: demo.drop() }
+            DragHandler {
+                id: dropDrag
+                target: null
+                onActiveTranslationChanged: {
+                    if (!active)
+                        return
+                    photoLayer.dragX = activeTranslation.x
+                    photoLayer.dragY = activeTranslation.y
+                }
+                onActiveChanged: {
+                    if (active)
+                        return
+                    if (photoLayer.dragY < -24)
+                        demo.drop()
+                    photoLayer.dragX = 0
+                    photoLayer.dragY = 0
+                }
+            }
+            Accessible.role: Accessible.Button
+            Accessible.name: demo.guideText("welcome_step1")
+            Accessible.onPressAction: demo.drop()
+        }
+    }
+
+    // Step 2: the open format menu, over the photos.
+    Rectangle {
+        id: menu
+        objectName: "demoMenu"
+        x: Math.min(frame.width - width - 14, sentence.x + pill.x)
+        y: sentence.y + sentence.height + 6
+        z: 5
+        width: 132
+        height: menuColumn.height + 12
+        radius: 14
+        color: Theme.menu
+        border.width: 1
+        border.color: Theme.menuLine
+        visible: opacity > 0
+        enabled: demo.stage === 2
+        opacity: demo.stage === 2 ? 1 : 0
+        scale: demo.stage === 2 ? 1 : 0.96
+        transformOrigin: Item.TopLeft
+        Behavior on opacity { NumberAnimation { duration: demo.move / 4 } }
+        Behavior on scale { NumberAnimation { duration: demo.move / 3; easing.type: Easing.OutCubic } }
+        Column {
+            id: menuColumn
+            x: 6
+            y: 6
+            width: parent.width - 12
+            Repeater {
+                model: ["JPEG", "PNG", "WebP"]
+                Rectangle {
+                    id: choice
+                    required property string modelData
+                    width: menuColumn.width
+                    height: 30
+                    radius: 9
+                    color: choiceHover.hovered || (modelData === "JPEG" && autoPick.running) ? Theme.kindTint("image") : "transparent"
+                    Text {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: choice.modelData
+                        color: choice.modelData === demo.format ? Theme.cobaltText : Theme.text
+                        font.family: Theme.latinFont
+                        font.pixelSize: 14
+                        font.weight: Font.Bold
                     }
+                    HoverHandler { id: choiceHover; cursorShape: Qt.PointingHandCursor }
+                    TapHandler { onTapped: demo.pick(choice.modelData) }
+                    Accessible.role: Accessible.MenuItem
+                    Accessible.name: modelData
+                    Accessible.onPressAction: demo.pick(modelData)
                 }
             }
         }
-
-        // The button, then what it did.
-        Rectangle {
-            anchors.right: parent.right
-            anchors.rightMargin: 18
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 14
-            width: actionText.implicitWidth + 34
-            height: 34
-            radius: 12
-            opacity: demo.step === 0 ? 0 : 1
-            scale: demo.step === 2 && !demo.settled && !Theme.reduceMotion ? 0.95 : 1
-            Behavior on opacity { NumberAnimation { duration: 200 } }
-            Behavior on scale { NumberAnimation { duration: 160 } }
-            gradient: Gradient {
-                GradientStop { position: 0; color: Theme.gradientTop }
-                GradientStop { position: 1; color: Theme.gradientBottom }
-            }
-            Text {
-                id: actionText
-                anchors.centerIn: parent
-                text: demo.step === 2 && demo.settled ? guideText("show_results") : guideText("start_convert")
-                color: "#FFFFFF"
-                font.family: Theme.font
-                font.pixelSize: 14
-                font.weight: Font.Bold
-            }
-        }
-        Rectangle {
-            anchors.left: parent.left
-            anchors.leftMargin: 24
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: 28
-            width: parent.width * 0.42
-            height: 6
-            radius: 3
-            color: Theme.track
-            opacity: demo.step === 2 && !demo.settled ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 160 } }
-            Rectangle {
-                height: parent.height
-                radius: 3
-                color: Theme.cobaltText
-                width: demo.step === 2 ? parent.width : 0
-                Behavior on width { NumberAnimation { duration: demo.step === 2 ? 1400 : 0 } }
-            }
-        }
-    }
-
-    function guideText(key) {
-        i18n.language
-        return i18n.t(key)
-    }
-
-    component Words: Text {
-        property bool quiet: false
-        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        color: quiet ? Theme.muted : Theme.text
-        font.family: Theme.font
-        font.pixelSize: demo.narrow ? 17 : 21
-        font.weight: Font.Bold
     }
 }
