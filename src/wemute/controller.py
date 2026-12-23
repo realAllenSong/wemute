@@ -13,7 +13,6 @@ from pathlib import Path
 from PySide6.QtCore import (
     Property,
     QProcess,
-    QSettings,
     QTimer,
     QUrl,
     QObject,
@@ -58,7 +57,7 @@ from wemute.engine import FfmpegAdapter, finalize_output, remove_partial_output
 from wemute.engines import LANE_LIMITS, lane_for, required_component
 from wemute.erase_mask import draw_erase_mask
 from wemute.model_packages import ModelPackageManager
-from wemute.paths import CACHE_ROOT, DATA_ROOT
+from wemute.paths import CACHE_ROOT, DATA_ROOT, user_settings
 from wemute.presentation import (
     SENTENCE_ORDER,
     batch_notice,
@@ -177,7 +176,7 @@ class JobController(QObject):
         # The list as it was before 清空, while 撤销 is still offered.
         self._undo_snapshot: list[JobRecord] | None = None
         self.model.set_enabled_ai_actions(self.ai_adapter.enabled_actions())
-        self.settings = QSettings("Wemute", "Wemute")
+        self.settings = user_settings()
         self._executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
         self._probing = False
         self._pending_paths: list[str] = []

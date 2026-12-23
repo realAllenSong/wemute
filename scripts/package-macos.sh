@@ -39,22 +39,16 @@ if [[ "$BUILD_NUMBER" != "$VERSION" ]]; then
   RELEASE_STEM="${RELEASE_STEM}-${BUILD_NUMBER}"
 fi
 RELEASE_DIR="${PROJECT_DIR}/dist/releases"
-STAGE_DIR="${PROJECT_DIR}/build/dmg-stage"
 mkdir -p "$RELEASE_DIR"
 
 create_dmg() {
   local suffix="$1"
   local dmg_path="${RELEASE_DIR}/${RELEASE_STEM}-macos-arm64${suffix}.dmg"
-  rm -rf "$STAGE_DIR"
-  mkdir -p "$STAGE_DIR"
-  ditto "$APP_PATH" "$STAGE_DIR/Wemute.app"
-  ln -s /Applications "$STAGE_DIR/Applications"
-  hdiutil create \
-    -volname "Wemute ${VERSION}" \
-    -srcfolder "$STAGE_DIR" \
-    -format UDZO \
-    -ov \
-    "$dmg_path" >&2
+  # dmgbuild lays the window out itself, without opening Finder.
+  uv tool run --from "dmgbuild==1.6.5" dmgbuild -s "$PROJECT_DIR/packaging/dmg_settings.py" \
+    -D app="$APP_PATH" -D root="$PROJECT_DIR" \
+    -D icon="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$APP_PATH/Contents/Info.plist")" \
+    "Wemute" "$dmg_path" >&2
   print -r -- "$dmg_path"
 }
 

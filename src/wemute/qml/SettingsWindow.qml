@@ -466,6 +466,17 @@ Window {
                     Group {
                         SettingRow {
                             divider: false
+                            title: settings.tr("welcome_guide")
+                            description: settings.tr("welcome_guide_desc")
+                            WButton {
+                                text: settings.tr("whats_new_show")
+                                onClicked: if (settings.mainWindow) settings.mainWindow.openWelcome(0)
+                            }
+                        }
+                    }
+                    Group {
+                        SettingRow {
+                            divider: false
                             title: settings.tr("reset_all")
                             description: settings.tr("reset_desc")
                             WButton {

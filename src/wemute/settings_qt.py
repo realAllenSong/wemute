@@ -97,6 +97,15 @@ class AppSettings(QObject):
             self._preferences.whats_new_seen = version
             self._save()
 
+    @property
+    def welcome(self) -> str:
+        return self._preferences.welcome
+
+    def set_welcome(self, state: str) -> None:
+        if state != self._preferences.welcome:
+            self._preferences.welcome = state
+            self._save()
+
     @Slot(str, result="QVariantList")
     def windowGeometry(self, name: str) -> list[int]:
         return list(self._preferences.windows.get(name, []))
@@ -113,8 +122,12 @@ class AppSettings(QObject):
     @Slot()
     def reset(self) -> None:
         windows = self._preferences.windows
-        # Window places and the last 「已更新到 X」 seen are not settings: a reset keeps them.
-        self._preferences = Preferences(windows=windows, whats_new_seen=self._preferences.whats_new_seen)
+        # Window places, the last 「已更新到 X」 seen and the welcome guide are not settings: a reset keeps them.
+        self._preferences = Preferences(
+            windows=windows,
+            whats_new_seen=self._preferences.whats_new_seen,
+            welcome=self._preferences.welcome,
+        )
         self._session_appearance = ""
         self._save()
         self._apply_scheme(self.appearance)

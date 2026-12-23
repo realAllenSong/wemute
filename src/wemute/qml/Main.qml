@@ -54,6 +54,14 @@ ApplicationWindow {
         whatsNewSheet.openFromSettings()
     }
 
+    // Help ▸ Welcome Guide, and by itself the first time.
+    function openWelcome(page) {
+        settingsWindow.close()
+        welcome.open(page || 0)
+        window.raise()
+        window.requestActivate()
+    }
+
     // Files converting, or a model or component installing: no restart, no popup.
     readonly property bool workBusy: qaBusy || jobController.busy || aiModelController.busy
         || componentController.busy
@@ -71,7 +79,7 @@ ApplicationWindow {
     readonly property bool hasPopupOpen: openMenus > 0 || settingsWindow.visible
         || commandPalette.opened || shortcutsSheet.opened
         || imageOptionsPopup.opened || eraseMaskPopup.opened || compressSizeSheet.opened
-        || whatsNewSheet.opened
+        || whatsNewSheet.opened || welcome.shown
     readonly property int columns: cardFlow.columns
 
     function tr(key) {
@@ -119,6 +127,8 @@ ApplicationWindow {
                 window.openPalette("")
             else if (command === "tools")
                 window.openToolsMenu()
+            else if (command === "welcome")
+                window.openWelcome(0)
             else if (command === "shortcuts")
                 window.openShortcuts()
             else if (command === "privacy")
@@ -214,7 +224,7 @@ ApplicationWindow {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.verticalCenter: parent.top
             anchors.verticalCenterOffset: window.chromeHeight / 2
-            visible: window.phase !== "empty"
+            visible: window.phase !== "empty" && !welcome.shown
             text: "Wemute"
             color: Theme.title
             font.family: Theme.font
@@ -224,6 +234,7 @@ ApplicationWindow {
 
         Row {
             id: toolbarRight
+            visible: !welcome.shown
             anchors.right: parent.right
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.top
@@ -1112,6 +1123,33 @@ ApplicationWindow {
                 }
                 Accessible.role: Accessible.Button
                 Accessible.name: text
+            }
+        }
+    }
+
+    // ── welcome guide ────────────────────────────────────────────────────
+
+    WelcomeGuide {
+        id: welcome
+        objectName: "welcomeGuide"
+        anchors.fill: parent
+        z: 3
+        Component.onCompleted: if (welcomeGuide.pending) open(0)
+        property real openedAt: Date.now()
+
+        // Files dropped, pasted or opened from Finder while it shows: get to work.
+        Connections {
+            target: jobController
+            function onPhaseChanged() {
+                if (!welcome.shown || window.phase === "empty")
+                    return
+                if (Date.now() - welcome.openedAt < 3000 && welcomeGuide.pending) {
+                    // Launched by opening a file: the guide waits for the next launch.
+                    welcomeGuide.postpone()
+                    welcome.shown = false
+                } else {
+                    welcome.finish()
+                }
             }
         }
     }

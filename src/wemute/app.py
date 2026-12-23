@@ -37,9 +37,10 @@ from wemute.queue_model import QueueModel
 from wemute.model_packages import ModelPackageManager
 from wemute.updater import SparkleUpdater
 from wemute.actions_qt import ActionCenter
-from wemute.paths import DATA_ROOT
+from wemute.paths import CACHE_ROOT, DATA_ROOT
 from wemute.preferences import PreferenceStore
 from wemute.settings_qt import AppSettings, Integrations
+from wemute.welcome_qt import WelcomeController
 from wemute.whats_new_qt import WhatsNewController, used_before
 from wemute import __version__
 
@@ -109,6 +110,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--qa-compress", metavar="KIND:KB", help=argparse.SUPPRESS)
     parser.add_argument("--show-shortcuts", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--show-whats-new", action="store_true", help=argparse.SUPPRESS)
+    # PAGE is 1 to 4; 2.1 to 2.3 are the steps of its demo.
+    parser.add_argument("--show-welcome", metavar="PAGE", help=argparse.SUPPRESS)
+    parser.add_argument("--window-size", metavar="WxH", help=argparse.SUPPRESS)
     parser.add_argument("--qa-update-ready", metavar="VERSION", help=argparse.SUPPRESS)
     parser.add_argument("--qa-busy", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--qa-restart-when-ready", action="store_true", help=argparse.SUPPRESS)
@@ -363,6 +367,16 @@ def main(argv: list[str] | None = None) -> int:
     i18n.languageChanged.connect(whats_new_controller.language_changed)
     if arguments.show_whats_new:
         whats_new_controller.force()
+    welcome_controller = WelcomeController(
+        app_settings.welcome,
+        app_settings.set_welcome,
+        controller.add_paths,
+        CACHE_ROOT / "samples",
+        used_before=came_before,
+        remember=not (arguments.smoke_test or arguments.screenshot or arguments.demo_dir),
+    )
+    if arguments.paths or app.pending_file_opens:
+        welcome_controller.postpone()
     # 「重启以更新」 never restarts in the middle of work.
     updater_controller.set_busy_check(
         lambda: arguments.qa_busy or controller.busy or ai_model_controller.busy or component_controller.busy
@@ -420,6 +434,7 @@ def main(argv: list[str] | None = None) -> int:
     context.setContextProperty("appInfoController", app_info_controller)
     context.setContextProperty("updaterController", updater_controller)
     context.setContextProperty("whatsNew", whats_new_controller)
+    context.setContextProperty("welcomeGuide", welcome_controller)
     context.setContextProperty("qaBusy", bool(arguments.qa_busy))
     context.setContextProperty("i18n", i18n)
     context.setContextProperty("appSettings", app_settings)
@@ -445,6 +460,14 @@ def main(argv: list[str] | None = None) -> int:
         settings_window.visibleChanged.connect(
             lambda: settings_window.property("visible") and _hide_native_title(settings_window)
         )
+    if arguments.window_size:
+        width, _, height = arguments.window_size.partition("x")
+        QTimer.singleShot(1200, lambda: root.resize(int(width), int(height)))
+    if arguments.show_welcome:
+        welcome_page, _, demo_step = arguments.show_welcome.partition(".")
+        guide = root.findChild(QObject, "welcomeGuide")
+        QTimer.singleShot(300, lambda: QMetaObject.invokeMethod(
+            guide, "openAt", Q_ARG("QVariant", int(welcome_page) - 1), Q_ARG("QVariant", int(demo_step or 1) - 1)))
     if arguments.show_image_options:
         popup = root.findChild(QObject, "imageOptionsPopup")
         if popup:

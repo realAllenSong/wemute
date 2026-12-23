@@ -2,6 +2,21 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.5
+
+### Highlights
+
+- New here? The first launch now asks for your language, shows how Wemute works
+  in three steps, and lets you set your photo format and save folder.
+- Been here a while? Help ▸ Welcome Guide opens it any time.
+
+### Details
+
+- The guide ends with three sample photos you can really convert.
+- It can be skipped on any page. Quit halfway and it comes back next time; open a
+  file from Finder and Wemute converts first, and shows the guide next time.
+- The installer window now shows where to drag Wemute.
+
 ## v0.9.4
 
 ### Highlights

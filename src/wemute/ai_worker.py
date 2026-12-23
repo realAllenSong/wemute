@@ -49,11 +49,10 @@ class WorkerError(RuntimeError):
 
 def _language() -> str:
     try:
-        from PySide6.QtCore import QSettings
-
         from wemute.i18n import I18n
+        from wemute.paths import user_settings
 
-        return I18n._resolve(str(QSettings("Wemute", "Wemute").value("language", "system")))
+        return I18n._resolve(str(user_settings().value("language", "system")))
     except Exception:
         return "en"
 

@@ -577,6 +577,8 @@ _NAMED: tuple[Action, ...] = (
     Action("reduce_motion", "app", ("减少动效", "Reduce Motion"), "sparkles",
            category=("外观", "Appearance"), command="reduce_motion", in_tools=False,
            keywords=("动画", "动效", "倾斜", "animation", "motion", "tilt")),
+    Action("welcome", "app", ("欢迎引导", "Welcome Guide"), "sparkles", category=("帮助", "Help"),
+           command="welcome", in_tools=False, keywords=("引导", "教程", "入门", "怎么用", "tutorial", "onboarding", "tour", "how to")),
     Action("shortcuts", "app", ("快捷键", "Keyboard Shortcuts"), "keyboard", category=("帮助", "Help"),
            command="shortcuts", in_tools=False, keywords=("键盘", "keyboard", "hotkey", "help")),
     Action("privacy", "app", ("隐私说明", "Privacy"), "lock", category=("帮助", "Help"),

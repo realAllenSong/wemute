@@ -211,6 +211,7 @@ class NativeMenuBar(QObject):
                   lambda: self.center.commandRequested.emit("settings:general"))
 
         help_menu = self.bar.addMenu(self._t("help"))
+        self._registry(help_menu, "welcome")
         self._registry(help_menu, "shortcuts")
         self._registry(help_menu, "privacy")
         self._registry(help_menu, "about", QAction.MenuRole.AboutRole)

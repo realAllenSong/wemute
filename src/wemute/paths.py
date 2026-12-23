@@ -29,6 +29,16 @@ MODEL_ROOT = DATA_ROOT / "models"
 MODEL_ROOT.mkdir(parents=True, exist_ok=True)
 
 
+def user_settings():  # noqa: ANN201 - QSettings, imported only when used
+    """Language and save folder. With WEMUTE_DATA_DIR set (tests, QA) they live in that
+    folder, so a trial run never changes the person's own settings."""
+    from PySide6.QtCore import QSettings
+
+    if os.environ.get("WEMUTE_DATA_DIR"):
+        return QSettings(str(DATA_ROOT / "qsettings.ini"), QSettings.Format.IniFormat)
+    return QSettings("Wemute", "Wemute")
+
+
 def _candidate_engine_paths(name: str) -> list[Path]:
     env_name = f"WEMUTE_{name.upper()}"
     # Packaged runtimes are resolved before system PATH.

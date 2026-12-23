@@ -1,5 +1,16 @@
 [
   {
+    "version": "0.9.5",
+    "en": [
+      "New here? The first launch now asks for your language, shows how Wemute works in three steps, and lets you set your photo format and save folder.",
+      "Been here a while? Help ▸ Welcome Guide opens it any time."
+    ],
+    "zh": [
+      "第一次打开时，先选语言，再用三步看懂怎么用，顺手设好照片格式和保存位置。",
+      "已经在用的，随时可以从 帮助 ▸ 欢迎引导 打开它。"
+    ]
+  },
+  {
     "version": "0.9.4",
     "en": [
       "Every launch starts with an empty list. Files from last time no longer come back."

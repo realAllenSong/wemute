@@ -52,6 +52,11 @@ notarization tickets.
 The release should still be installed and exercised from the DMG in a fresh
 macOS account with no Homebrew, Python, or model cache before publishing.
 
+The installer window is laid out by `packaging/dmg_settings.py` (dmgbuild, run through
+`uv tool run`). After editing `packaging/dmg-background.html`, run
+`scripts/render-dmg-background.sh`. Do not turn on `hide_extensions`: it writes Finder
+info onto the app and `codesign --verify --strict` then fails.
+
 `appcast.xml` is emitted beside the release archives and is itself backed by
 EdDSA-signed update archives. Upload it as a GitHub Release asset so the stable
 feed URL remains constant. Name the release tag `v<version>` so the generated
