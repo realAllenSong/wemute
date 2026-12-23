@@ -40,6 +40,8 @@ for (const page of pages) {
     canonical: /<link rel="canonical" href="https?:\/\/[^"]+"/.test(html),
     hreflang: html.includes('hreflang="x-default"'),
     h1: (html.match(/<h1[\s>]/g) ?? []).length === 1,
+    // Google Search shows ICO and PNG favicons, never SVG.
+    favicon: html.includes('<link rel="icon" href="/favicon.ico"') && !html.includes('image/svg+xml"'),
     jsonLd: html.includes('type="application/ld+json"'),
     robots: indexable ? html.includes('content="index, follow') : html.includes('content="noindex, nofollow"'),
   };
@@ -54,6 +56,8 @@ if (pages.length < MINIMUM_PAGES) failures.push(`only ${pages.length} pages gene
 
 const robots = readFileSync(path.join(client, "robots.txt"), "utf8");
 if (indexable ? !robots.includes("Sitemap:") : !robots.includes("Disallow: /")) failures.push("robots.txt");
+for (const [, icon] of readFileSync(path.join(client, "index.html"), "utf8").matchAll(/<link rel="(?:apple-touch-)?icon" href="([^"]+)"/g))
+  if (!existsSync(path.join(client, icon))) failures.push(`icon file ${icon}`);
 if (!existsSync(path.join(client, "llms.txt"))) failures.push("llms.txt");
 if (indexable && !existsSync(path.join(client, "sitemap-index.xml"))) failures.push("sitemap");
 
