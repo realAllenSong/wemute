@@ -69,7 +69,7 @@ const others = MAC_PAGES.filter((item) => item.slug !== page.slug);
       </ul>
     </div>
 
-    <div class="below">
+    <div class:list={["below", page.compare.columns.length > 3 && "below--wide"]}>
       <div class="below__main">
         <section class="panel" aria-labelledby="points">
           <h2 id="points">{page.pointsTitle[locale]}</h2>
@@ -90,7 +90,7 @@ const others = MAC_PAGES.filter((item) => item.slug !== page.slug);
 
         <section class="panel" aria-labelledby="compare">
           <h2 id="compare">{page.compare.title[locale]}</h2>
-          <div class="compare">
+          <div class:list={["compare", page.compare.columns.length > 3 && "compare--wide"]} tabindex={page.compare.columns.length > 3 ? 0 : undefined} role={page.compare.columns.length > 3 ? "region" : undefined} aria-labelledby={page.compare.columns.length > 3 ? "compare" : undefined}>
             <table>
               <thead>
                 <tr>
@@ -111,6 +111,20 @@ const others = MAC_PAGES.filter((item) => item.slug !== page.slug);
             </table>
           </div>
           {page.compare.note && <p class="compare__notes">{page.compare.note[locale]}</p>}
+          {
+            page.sources && (
+              <p class="compare__notes">
+                {page.sources.checked[locale]}{" "}
+                {page.sources.links.map((link, index) => (
+                  <>
+                    {index > 0 && (locale === "zh" ? "、" : ", ")}
+                    <a href={link.url} rel="noopener">{link.name}</a>
+                  </>
+                ))}
+                {locale === "zh" ? "。" : "."}
+              </p>
+            )
+          }
         </section>
 
         <section class="panel" aria-labelledby="how">

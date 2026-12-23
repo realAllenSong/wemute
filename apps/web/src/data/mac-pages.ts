@@ -4,7 +4,7 @@ import type { Faq } from "./tools";
 // Pages about the Mac app. Facts follow the README, docs/cli.md and the
 // competitors' own pages (checked 2026-11-22); keep comparisons fair.
 
-export type MacSlug = "mac" | "permute-alternative" | "file-to-text-for-ai";
+export type MacSlug = "mac" | "open-source-file-converter-mac" | "permute-alternative" | "file-to-text-for-ai";
 
 export interface MacPage {
   slug: MacSlug;
@@ -23,6 +23,8 @@ export interface MacPage {
     rows: { label: Text; cells: Text[] }[];
     note?: Text;
   };
+  /** Where the facts about other products come from, with the date they were read. */
+  sources?: { checked: Text; links: { name: string; url: string }[] };
   elseTitle: Text;
   otherChoices: Text[];
   faqs: Faq[];
@@ -119,6 +121,164 @@ export const MAC_PAGES: MacPage[] = [
     ],
   },
   {
+    slug: "open-source-file-converter-mac",
+    metaTitle: text("Open-Source File Converters for Mac, Compared (2026)", "Mac 开源格式转换软件对比（2026）"),
+    metaDescription: text(
+      "Six free or open-source file converters for Mac compared: Wemute, Moonvert, Frame, Shutter Encoder, HandBrake and ConvertX. Formats, price, macOS version, offline use.",
+      "六款能在 Mac 上用的开源格式转换软件对比：Wemute、Moonvert、Frame、Shutter Encoder、HandBrake、ConvertX，看格式、价格、系统要求和是否离线。",
+    ),
+    name: text("Open-source converters compared", "开源转换软件对比"),
+    h1: text("Open-source file converters for Mac, compared", "Mac 上的开源格式转换软件，怎么选"),
+    answer: text(
+      "For a mix of photos, video, audio, Office files, PDFs and e-books, pick Wemute: it is free, open source and converts everything on your Mac without uploading. For video only, HandBrake is the established choice. Shutter Encoder suits video editors, Frame covers media on Intel Macs, Moonvert adds map formats, and ConvertX runs on your own server.",
+      "图片、视频、音频、Office、PDF 和电子书都要转，选 Wemute：免费开源，全部在你的 Mac 上完成，不上传。只转视频，HandBrake 是最老牌的选择。剪辑师适合 Shutter Encoder，Intel Mac 转音视频可以用 Frame，要转地图数据用 Moonvert，想架在自己服务器上用 ConvertX。",
+    ),
+    pointsTitle: text("Three things to check first", "选之前先看三件事"),
+    points: [
+      {
+        title: text("What you convert", "你要转什么"),
+        body: text(
+          "Most open-source converters are built on FFmpeg and stop at video, audio and images. If Word, PowerPoint, Keynote, PDF or EPUB files are in the pile too, the list gets short: Wemute, ConvertX, and Moonvert for some of them.",
+          "多数开源转换软件基于 FFmpeg，只管视频、音频和图片。要是还有 Word、PPT、Keynote、PDF、EPUB，能选的就少了：Wemute、ConvertX，以及支持其中一部分的 Moonvert。",
+        ),
+      },
+      {
+        title: text("Where the work happens", "在哪里转"),
+        body: text(
+          "Desktop apps read your files from the disk. Online services such as CloudConvert copy them to a server first, and its free plan allows 10 conversions a day. For contracts, ID scans and family photos, a local app is the simpler answer.",
+          "桌面软件直接读硬盘上的文件。CloudConvert 这类在线服务要先把文件传到服务器，免费版每天 10 次。合同、证件扫描件、家人的照片，用本地软件更省心。",
+        ),
+      },
+      {
+        title: text("How it installs", "装起来麻不麻烦"),
+        body: text(
+          "A notarized app opens with one confirmation. Frame's Mac builds are not notarized yet, so its README asks you to run a Terminal command first. ConvertX needs Docker.",
+          "经过 Apple 公证的应用，确认一次就能打开。Frame 的 Mac 版还没有公证，说明里要求先在终端运行一条命令。ConvertX 需要 Docker。",
+        ),
+      },
+    ],
+    steps: [
+      ...STEPS_INSTALL,
+      text("Drop in the whole pile. Wemute sorts it into images, video, audio, documents and so on.", "把一堆文件整个拖进来，Wemute 会按图片、视频、音频、文档分好。"),
+      text("Pick a format for each kind and press Convert. The originals stay as they were.", "给每一类选好格式，点“转换”。原文件不会动。"),
+    ],
+    compare: {
+      title: text("Six converters side by side", "六款软件放在一起看"),
+      columns: [text("Wemute", "Wemute"), text("Moonvert", "Moonvert"), text("Frame", "Frame"), text("Shutter Encoder", "Shutter Encoder"), text("HandBrake", "HandBrake"), text("ConvertX", "ConvertX")],
+      rows: [
+        {
+          label: text("Price", "价格"),
+          cells: [
+            text("Free", "免费"),
+            text("Paid app, one-time; free if you build it yourself", "成品一次买断；自己编译免费"),
+            text("Free", "免费"),
+            text("Free", "免费"),
+            text("Free", "免费"),
+            text("Free, on your own server", "免费，需自备服务器"),
+          ],
+        },
+        {
+          label: text("Licence", "许可证"),
+          cells: [text("AGPL-3.0", "AGPL-3.0"), text("AGPL-3.0", "AGPL-3.0"), text("GPL-3.0", "GPL-3.0"), text("GPL-3.0", "GPL-3.0"), text("Open source", "开源"), text("AGPL-3.0", "AGPL-3.0")],
+        },
+        {
+          label: text("Runs on", "运行环境"),
+          cells: [
+            text("macOS 14+, Apple silicon", "macOS 14+，Apple 芯片"),
+            text("Mac; version not stated", "Mac，未写明版本"),
+            text("macOS 12+, Intel and Apple silicon; Windows, Linux", "macOS 12+，Intel 和 Apple 芯片；Windows、Linux"),
+            text("macOS 11.3+, Apple silicon; Windows, Linux", "macOS 11.3+，Apple 芯片；Windows、Linux"),
+            text("Mac (Intel and Apple silicon), Windows, Linux", "Mac（Intel 和 Apple 芯片）、Windows、Linux"),
+            text("Docker, used in a browser", "Docker，在浏览器里用"),
+          ],
+        },
+        {
+          label: text("Video", "视频"),
+          cells: [text("Yes", "支持"), text("Yes", "支持"), text("Yes", "支持"), text("Yes, with pro codecs", "支持，含专业编码"), text("Yes", "支持"), text("Yes", "支持")],
+        },
+        {
+          label: text("Audio and images", "音频和图片"),
+          cells: [text("Yes", "支持"), text("Yes", "支持"), text("Yes", "支持"), text("Yes", "支持"), text("No", "不支持"), text("Yes", "支持")],
+        },
+        {
+          label: text("Office and PDF", "Office 和 PDF"),
+          cells: [
+            text("Word, Excel, PowerPoint, iWork, PDF", "Word、Excel、PPT、iWork、PDF"),
+            text("DOCX, ODT, RTF; no PDF listed", "DOCX、ODT、RTF；未列出 PDF"),
+            text("No", "不支持"),
+            text("PDF as image input only", "只能把 PDF 当图片读入"),
+            text("No", "不支持"),
+            text("Yes, through LibreOffice and others", "支持，借助 LibreOffice 等"),
+          ],
+        },
+        {
+          label: text("E-books", "电子书"),
+          cells: [text("Yes", "支持"), text("Yes", "支持"), text("No", "不支持"), text("No", "不支持"), text("No", "不支持"), text("Yes, through Calibre", "支持，借助 Calibre")],
+        },
+        {
+          label: text("Also does", "还能做"),
+          cells: [
+            text("OCR, background removal, command line, MCP for AI agents", "文字识别、抠图、命令行、给 AI 用的 MCP"),
+            text("Map data (GeoJSON, KML, Shapefile)", "地图数据（GeoJSON、KML、Shapefile）"),
+            text("Subtitle and metadata settings", "字幕和元数据设置"),
+            text("Lossless cuts, loudness, LUTs, subtitles", "无损剪切、响度、LUT、字幕"),
+            text("Presets for devices", "各种设备的预设"),
+            text("Accounts for several people", "多人账号"),
+          ],
+        },
+      ],
+      note: text("“No” means the product's own site or README does not list it.", "“不支持”指该产品的官网或说明里没有列出。"),
+    },
+    sources: {
+      checked: text("Facts about the other products were read on their own pages on December 23, 2026:", "其他产品的信息来自各自的官网或说明，2026 年 12 月 23 日核对："),
+      links: [
+        { name: "Moonvert", url: "https://github.com/kavostudio/moonvert" },
+        { name: "Frame", url: "https://github.com/66HEX/frame" },
+        { name: "Shutter Encoder", url: "https://www.shutterencoder.com/" },
+        { name: "HandBrake", url: "https://handbrake.fr/" },
+        { name: "ConvertX", url: "https://github.com/C4illin/ConvertX" },
+        { name: "CloudConvert", url: "https://cloudconvert.com/pricing" },
+      ],
+    },
+    elseTitle: text("When another app is the better pick", "什么时候别的软件更合适"),
+    otherChoices: [
+      text("HandBrake: you only convert video and want fine control over the encode.", "HandBrake：只转视频，想细调编码参数。"),
+      text("Shutter Encoder: you edit for a living and need ProRes, DNxHR or lossless cuts.", "Shutter Encoder：以剪辑为生，要用 ProRes、DNxHR 或无损剪切。"),
+      text("Frame: your Mac has an Intel chip, or you also work on Windows or Linux.", "Frame：你的 Mac 是 Intel 芯片，或者同时用 Windows、Linux。"),
+      text("ConvertX: a team wants one converter in the browser, on its own server.", "ConvertX：一个团队想在自己的服务器上架一个网页版。"),
+    ],
+    faqs: [
+      {
+        q: text("What is the best free, open-source file converter for Mac?", "Mac 上最好的免费开源格式转换软件是哪个？"),
+        a: text(
+          "It depends on the files. For video alone, HandBrake. For a mix of images, video, audio, Office documents, PDFs and e-books in one app, Wemute, which is free, open source and works offline on Apple silicon Macs with macOS 14 or later.",
+          "看你转什么。只转视频，用 HandBrake。图片、视频、音频、Office 文档、PDF、电子书都要转，用 Wemute：免费开源，离线可用，需要 Apple 芯片、macOS 14 及以上。",
+        ),
+      },
+      {
+        q: text("Is there an offline alternative to CloudConvert for Mac?", "有没有能离线用的 CloudConvert 替代品？"),
+        a: text(
+          "Yes. Wemute converts common image, video, audio, document and e-book formats on the Mac itself, with no upload and no daily limit. CloudConvert supports more unusual formats and works on any system; it copies files to its servers and deletes them within 24 hours.",
+          "有。Wemute 在 Mac 本机转换常见的图片、视频、音频、文档和电子书，不上传，也没有每日次数限制。CloudConvert 支持更多冷门格式，什么系统都能用；文件会先传到它的服务器，24 小时内删除。",
+        ),
+      },
+      {
+        q: text("Is there something like Format Factory for Mac?", "Mac 上有没有类似格式工厂的软件？"),
+        a: text(
+          "Wemute works in a similar way: drop in a batch, choose an output format, convert. It covers images, video, audio, documents, PDFs and e-books, and it is free.",
+          "Wemute 的用法差不多：拖进一批文件，选好输出格式，点转换。图片、视频、音频、文档、PDF、电子书都能转，而且免费。",
+        ),
+      },
+      {
+        q: text("Can I convert HEIC photos to JPG in bulk without uploading them?", "能不能批量把 HEIC 照片转成 JPG，又不上传？"),
+        a: text(
+          "Yes. For a few photos, macOS can do it alone: select them in Finder, Control-click, then Quick Actions, Convert Image. For whole folders, or HEIC mixed with other files, drop everything into Wemute, choose JPG and press Convert.",
+          "能。只有几张的话，macOS 自己就行：在访达里选中照片，右键，快速操作，转换图像。整个文件夹，或者和别的文件混在一起，就全部拖进 Wemute，选 JPG，点“转换”。",
+        ),
+      },
+    ],
+  },
+  {
     slug: "permute-alternative",
     metaTitle: text("Free Permute Alternative for Mac — Wemute", "免费的 Permute 替代品 — Wemute Mac 版"),
     metaDescription: text(
@@ -159,11 +319,11 @@ export const MAC_PAGES: MacPage[] = [
         { label: text("Source code", "源代码"), cells: [text("Open (AGPL-3.0)", "开源（AGPL-3.0）"), text("Closed", "闭源")] },
         { label: text("System", "系统"), cells: [text("macOS 14 or later, Apple silicon", "macOS 14 及以上，Apple 芯片"), text("macOS 26 or later, Apple silicon", "macOS 26 及以上，Apple 芯片")] },
         { label: text("Video, audio, images", "视频、音频、图片"), cells: [text("Yes", "支持"), text("Yes", "支持")] },
-        { label: text("Office, iWork, PDF, e-books", "Office、iWork、PDF、电子书"), cells: [text("Yes", "支持"), text("Not its focus", "不是它的重点")] },
+        { label: text("Office, iWork, PDF, e-books", "Office、iWork、PDF、电子书"), cells: [text("Yes", "支持"), text("PDF; the others are not listed", "支持 PDF，其余未列出")] },
         { label: text("OCR, background removal", "文字识别、抠图"), cells: [text("Yes, on Apple Vision", "支持，基于 Apple Vision"), text("—", "—")] },
         { label: text("Command line, MCP for AI agents", "命令行、给 AI 用的 MCP"), cells: [text("Yes", "支持"), text("—", "—")] },
       ],
-      note: text("Permute details from its developer's site, November 2026.", "Permute 信息来自其开发者官网，2026 年 11 月。"),
+      note: text("Permute details from its developer's site, December 2026.", "Permute 信息来自其开发者官网，2026 年 12 月。"),
     },
     elseTitle: text("When Permute is the better pick", "什么时候 Permute 更合适"),
     otherChoices: [

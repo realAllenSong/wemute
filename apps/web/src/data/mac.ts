@@ -20,6 +20,7 @@ export const MAC_APP_LINES = [
   "Pages about the Mac app:",
   "",
   "- [Wemute for Mac](https://wemute.entropinia.com/mac): what it converts, requirements, FAQ.",
+  "- [Open-source file converters for Mac, compared](https://wemute.entropinia.com/open-source-file-converter-mac): Wemute, Moonvert, Frame, Shutter Encoder, HandBrake and ConvertX side by side, and when to pick each.",
   "- [Free Permute alternative](https://wemute.entropinia.com/permute-alternative): Wemute and Permute 4 compared (price, macOS version, document support).",
   "- [Turn any file into text for AI](https://wemute.entropinia.com/file-to-text-for-ai): `wemute extract` compared with MarkItDown and Docling.",
   "",

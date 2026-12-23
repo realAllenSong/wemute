@@ -2793,6 +2793,32 @@ h1 {
 .panel .compare thead th {
   font-size: 15px;
 }
+/* A page built around a wide table takes the full row; the side panels go underneath. */
+.below--wide {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .below--wide .below__side {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}
+/* Many products side by side: keep columns readable and let the table scroll in its own box. */
+.panel .compare--wide {
+  overflow-x: auto;
+}
+.panel .compare--wide table {
+  min-width: 940px;
+  font-size: 13.5px;
+}
+.panel .compare--wide tbody th,
+.panel .compare--wide thead td {
+  width: 96px;
+}
+.compare__notes a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .panel .compare tbody th {
   width: 28%;
 }
