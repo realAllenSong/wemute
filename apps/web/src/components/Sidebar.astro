@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+import SiteActions from "./SiteActions.astro";
 import { localePath, type Locale } from "../data/locale";
 import { CATEGORY_LABEL, CATEGORY_ORDER, toolsIn } from "../data/tools";
 import { ui } from "../data/ui";
@@ -20,6 +21,7 @@ const other: Locale = locale === "en" ? "zh" : "en";
     <img src="/icon-192.png" alt="" width="28" height="28" />
     <span>Wemute</span>
   </a>
+  <SiteActions locale={locale} compact />
   <button type="button" class="topbar__menu" aria-controls="side" aria-expanded="false" data-side-open>
     <Icon name="menu" size={18} />
     {strings.openTools}

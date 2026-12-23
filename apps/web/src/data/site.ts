@@ -7,7 +7,8 @@ export const UPDATED = "2026-12-23";
 // the pages state plainly when it is missing instead of inventing an address.
 export const CONTACT_EMAIL = (import.meta.env.PUBLIC_CONTACT_EMAIL as string | undefined)?.trim() || "";
 // Without an e-mail address, people reach the maintainer through GitHub Issues.
-export const CONTACT_URL = "https://github.com/realAllenSong/wemute/issues";
+export const REPO_URL = "https://github.com/realAllenSong/wemute";
+export const CONTACT_URL = `${REPO_URL}/issues`;
 
 export const HOME = {
   metaTitle: text(
@@ -18,7 +19,7 @@ export const HOME = {
     "Convert HEIC to JPG, compress images, turn MP4 into MP3 or GIF and more — free, in your browser, with nothing uploaded. Batch-ready and private.",
     "HEIC 转 JPG、图片压缩、MP4 转 MP3 或 GIF 等，免费在浏览器中完成，文件不会上传。支持批量，安全私密。",
   ),
-  eyebrow: text("Free · runs in your browser · nothing uploaded", "免费 · 在你的浏览器里完成 · 文件不上传"),
+  eyebrow: text("Free and open source · runs in your browser · nothing uploaded", "免费开源 · 在你的浏览器里完成 · 文件不上传"),
   h1: text("Convert files without uploading.", "转换文件，无需上传。"),
   intro: text(
     "Choose what it should become, then drop your files in. Everything happens on your own device.",
@@ -65,6 +66,13 @@ export const HOME = {
       a: text(
         "Yes. There is no account, no trial, no watermark and no ads.",
         "是的。无需账号，没有试用期，没有水印，也没有广告。",
+      ),
+    },
+    {
+      q: text("Is Wemute open source?", "Wemute 是开源的吗？"),
+      a: text(
+        "Yes. The code for this website and the Mac app is on GitHub under the AGPL-3.0 licence, so anyone can check how files are handled.",
+        "是的。这个网站和 Mac 应用的代码都在 GitHub 上，以 AGPL-3.0 协议开源，文件是怎么处理的，谁都可以去看。",
       ),
     },
     {
@@ -198,6 +206,13 @@ export const LEGAL: LegalPage[] = [
         body: text(
           "Images are decoded and re-encoded with your browser's own graphics engine; HEIC uses libheif compiled to WebAssembly; video and audio use FFmpeg compiled to WebAssembly. Everything runs in your tab.",
           "图片使用浏览器自身的图形引擎解码和重新编码；HEIC 使用编译为 WebAssembly 的 libheif；音视频使用编译为 WebAssembly 的 FFmpeg。一切都在你的浏览器标签页中运行。",
+        ),
+      },
+      {
+        heading: text("Open source", "开源"),
+        body: text(
+          "The website and the Mac app are open source under the AGPL-3.0 licence. The code is on GitHub at github.com/realAllenSong/wemute.",
+          "网站和 Mac 应用都以 AGPL-3.0 协议开源，代码在 GitHub 上：github.com/realAllenSong/wemute。",
         ),
       },
       {

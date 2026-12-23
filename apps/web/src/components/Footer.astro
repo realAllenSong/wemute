@@ -1,5 +1,6 @@
 ---
 import { localePath, type Locale } from "../data/locale";
+import { REPO_URL } from "../data/site";
 import { ui } from "../data/ui";
 import { GA_ID } from "../lib/site";
 
@@ -24,6 +25,7 @@ const year = new Date().getFullYear();
       <a href={localePath(locale, "about")}>{strings.about}</a>
       <a href={localePath(locale, "privacy")}>{strings.privacy}</a>
       <a href={localePath(locale, "terms")}>{strings.terms}</a>
+      <a href={REPO_URL} rel="noopener">{strings.sourceCode}</a>
       {GA_ID && <button type="button" class="link-button" data-consent-open>{strings.cookieSettings}</button>}
     </nav>
     <small>© {year} Wemute · {strings.footerTagline}</small>

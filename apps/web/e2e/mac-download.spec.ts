@@ -44,7 +44,8 @@ async function mirrors(page: Page, r2: Answer, ms: Answer) {
   return asked;
 }
 
-const hrefs = (page: Page) => page.locator("a[data-dl]").evaluateAll((links) => links.map((a) => (a as HTMLAnchorElement).href));
+// The top-right button and the Mac panel must always agree, so equal links count once.
+const hrefs = (page: Page) => page.locator("a[data-dl]").evaluateAll((links) => [...new Set(links.map((a) => (a as HTMLAnchorElement).href))]);
 
 async function expectDownload(page: Page, url: string) {
   await expect.poll(() => hrefs(page), { timeout: 12_000 }).toEqual([url]);
@@ -125,4 +126,27 @@ test("the FAQ names both mirrors and GitHub as backup", async ({ page }) => {
   await expect(page.locator("body")).toContainText("Downloads come from our mirrors (ModelScope in mainland China, dl.entropinia.com elsewhere), with GitHub Releases as backup.");
   await page.goto("/zh/mac");
   await expect(page.locator("body")).toContainText("下载走镜像：国内用魔搭，其他地区用 dl.entropinia.com；GitHub Releases 作为备用。");
+});
+
+test("GitHub and the Mac download are in sight at the top right of every kind of page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  for (const path of ["/", "/zh", "/zh/heic-to-jpg", "/about"]) {
+    await page.goto(path);
+    const bar = page.locator(".actionbar");
+    await expect(bar.locator("a[data-dl]")).toBeInViewport();
+    await expect(bar.locator('a[href="https://github.com/realAllenSong/wemute"]')).toBeInViewport();
+    const box = (await bar.locator("a[data-dl]").boundingBox())!;
+    expect(box.y).toBeLessThan(60);
+    expect(box.x).toBeGreaterThan(900);
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await expect(bar.locator("a[data-dl]")).toBeInViewport();
+  }
+});
+
+test("the phone bar fits and opens the Mac page", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  await page.locator(".topbar .actions__get").click();
+  await expect(page).toHaveURL(/\/mac\/?$/);
 });

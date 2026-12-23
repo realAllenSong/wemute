@@ -38,7 +38,7 @@ const contactLabel = locale === "zh" ? "在 GitHub 上联系我们（Issues）" 
     </nav>
     <article class="prose">
       <h1>{page.title[locale]}</h1>
-      <p class="prose__meta">{strings.updated}{" "}<time datetime={UPDATED}>{updated}</time></p>
+      <p class="prose__meta">{`${strings.updated} `}<time datetime={UPDATED}>{updated}</time></p>
       <p class="prose__intro">{page.intro[locale]}</p>
       {
         page.sections.map((section) => (

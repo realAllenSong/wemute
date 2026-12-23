@@ -1818,7 +1818,7 @@ h1 {
 /* ── responsive ───────────────────────────────────────────────────────── */
 
 /* The inner demo cards need room beside the drop copy. */
-@media (max-width: 1119px) {
+@media (max-width: 1379px) {
   .cv-demo--2,
   .cv-demo--3 {
     display: none;
@@ -2162,6 +2162,9 @@ h1 {
 }
 
 @media (max-width: 380px) {
+  .topbar .brand span {
+    display: none;
+  }
   .cv-demos {
     gap: 14px;
   }
@@ -2366,10 +2369,75 @@ h1 {
   display: none;
 }
 
+/* GitHub and the Mac download, always in sight at the top right */
+.actionbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  max-width: 1380px;
+  padding: 14px 40px 10px;
+  pointer-events: none;
+}
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+  pointer-events: auto;
+}
+.actions__repo {
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--hair), 0 8px 20px -14px rgba(22, 22, 22, 0.4);
+  color: var(--text);
+}
+.actions__get {
+  background: var(--grad);
+  box-shadow: var(--shadow-go);
+  color: var(--on-accent);
+}
+.actions a:hover {
+  filter: brightness(1.12);
+}
+.actions__repo:hover {
+  color: var(--cobalt-text);
+}
+.actions a:focus-visible {
+  outline: 3px solid var(--cobalt-ring);
+  outline-offset: 2px;
+}
+.actions--compact {
+  gap: 8px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+.actions--compact a {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  font-size: 14px;
+}
+.actions--compact .actions__repo {
+  width: 36px;
+  padding: 0;
+  justify-content: center;
+}
+
 /* page */
 .page {
   max-width: 1380px;
-  padding: 26px 40px 32px;
+  padding: 4px 40px 32px;
 }
 .topline {
   display: flex;
@@ -2648,6 +2716,9 @@ h1 {
     inset: 0;
     z-index: 35;
     background: rgba(10, 16, 30, 0.35);
+  }
+  .actionbar {
+    display: none;
   }
   .page {
     padding: 18px 16px 24px;

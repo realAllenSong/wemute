@@ -2,6 +2,7 @@
 import "../styles/global.css";
 import Sidebar from "../components/Sidebar.astro";
 import Footer from "../components/Footer.astro";
+import SiteActions from "../components/SiteActions.astro";
 import Consent from "../components/Consent.astro";
 import { HTML_LANG, OG_LOCALE, type Locale } from "../data/locale";
 import { GA_ID, INDEXABLE, VERCEL_ANALYTICS, absolute, alternates } from "../lib/site";
@@ -69,6 +70,7 @@ const bingVerification = (import.meta.env.PUBLIC_BING_SITE_VERIFICATION as strin
     <div class="app">
       <Sidebar locale={locale} slug={slug} />
       <div class="app-main">
+        <div class="actionbar"><SiteActions locale={locale} /></div>
         <slot />
         <Footer locale={locale} slug={slug} />
       </div>
@@ -76,3 +78,48 @@ const bingVerification = (import.meta.env.PUBLIC_BING_SITE_VERIFICATION as strin
     {GA_ID && <Consent locale={locale} gaId={GA_ID} />}
   </body>
 </html>
+
+<script>
+  // Download links: mainland China (by time zone) gets ModelScope's in-China CDN first,
+  // everyone else R2 (dl.entropinia.com). A source counts only if its latest.json answers
+  // within 5 s and lists Wemute.dmg with a sha256 on that same host; otherwise the next
+  // one, and the GitHub link in the HTML stays as the last resort.
+  (() => {
+    let tz = "";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {}
+    const inChina = /^(Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)|PRC)$/.test(tz);
+    const r2 = { json: "https://dl.entropinia.com/wemute/latest.json", host: "https://dl.entropinia.com/wemute/" };
+    const ms = {
+      json: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/latest.json",
+      host: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/",
+    };
+    const order = inChina ? [ms, r2] : [r2];
+
+    const dmgUrl = async (src: { json: string; host: string }): Promise<string | null> => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 5000);
+      try {
+        const r = await fetch(src.json, { cache: "no-store", signal: ctl.signal });
+        const j = r.ok ? await r.json() : null;
+        const a = j && j.assets && j.assets["Wemute.dmg"];
+        const url = a && a.sha256 ? a.url : null;
+        return typeof url === "string" && url.indexOf(src.host) === 0 ? url : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    (async () => {
+      for (const src of order) {
+        const url = await dmgUrl(src);
+        if (!url) continue;
+        document.querySelectorAll<HTMLAnchorElement>("a[data-dl]").forEach((a) => { a.href = url; });
+        return;
+      }
+    })();
+  })();
+</script>
