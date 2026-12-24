@@ -2834,3 +2834,11 @@ h1 {
   margin: 14px 0 0;
   font-size: 14px;
 }
+
+/* Two text columns: they wrap on a phone instead of scrolling sideways. */
+.compare--details table {
+  min-width: 0;
+}
+.panel .compare--details tbody th {
+  width: 38%;
+}

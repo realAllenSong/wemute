@@ -1,7 +1,7 @@
 import { text, type Text } from "./locale";
 
 export const SITE_NAME = "Wemute";
-export const UPDATED = "2026-12-23";
+export const UPDATED = "2026-12-24";
 
 // Operator details shown on legal pages. Set PUBLIC_CONTACT_EMAIL at build time;
 // the pages state plainly when it is missing instead of inventing an address.
@@ -73,6 +73,13 @@ export const HOME = {
       a: text(
         "Yes. The code for this website and the Mac app is on GitHub under the AGPL-3.0 licence, so anyone can check how files are handled.",
         "是的。这个网站和 Mac 应用的代码都在 GitHub 上，以 AGPL-3.0 协议开源，文件是怎么处理的，谁都可以去看。",
+      ),
+    },
+    {
+      q: text("What does the Mac app do that this website doesn't?", "Mac 版比网页版多了什么？"),
+      a: text(
+        "The website handles images, video and audio. The free Mac app also converts Word, Excel, PowerPoint, iWork, PDF, e-books, fonts and archives, shrinks any file to a size you pick, reads text from scans, removes noise from voice recordings, and has a command line and an MCP server for AI agents.",
+        "网页版处理图片、视频和音频。免费的 Mac 版还能转 Word、Excel、PowerPoint、iWork、PDF、电子书、字体和压缩包，把任何文件压到你选的大小，识别扫描件里的文字，去掉录音里的噪音，并且有命令行和给 AI 智能体用的 MCP。",
       ),
     },
     {

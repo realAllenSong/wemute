@@ -16,6 +16,8 @@ export interface MacPage {
   answer: Text;
   pointsTitle: Text;
   points: { title: Text; body: Text }[];
+  /** Situations the app already handles: what you have, what it does. */
+  details?: { title: Text; columns: [Text, Text]; rows: { label: Text; cell: Text }[] };
   steps: Text[];
   compare: {
     title: Text;
@@ -42,8 +44,8 @@ export const MAC_PAGES: MacPage[] = [
     slug: "mac",
     metaTitle: text("Wemute for Mac — Free, Offline File Converter for macOS", "Wemute Mac 版 — 免费、离线的 Mac 文件转换器"),
     metaDescription: text(
-      "A free, open-source Mac app that converts images, video, audio, Office, iWork, PDF and e-books, with OCR, background removal and subtitles. Nothing is uploaded.",
-      "免费开源的 Mac 应用：图片、视频、音频、Office、iWork、PDF、电子书都在本机转换，还能识别文字、抠图、生成字幕。文件不上传。",
+      "A free, open-source Mac app that converts images, video, audio, Office, iWork, PDF and e-books, and shrinks any file to a size you pick. Nothing is uploaded.",
+      "免费开源的 Mac 应用：图片、视频、音频、Office、iWork、PDF、电子书都在本机转换，还能把文件压到你选的大小、识别文字。文件不上传。",
     ),
     name: text("Wemute for Mac", "Mac 版"),
     h1: text("Wemute for Mac", "Wemute Mac 版"),
@@ -51,30 +53,72 @@ export const MAC_PAGES: MacPage[] = [
       "Wemute for Mac is a free, open-source file converter for macOS 14 or later on Apple silicon. Drop in any mix of files, read one sentence per kind, press Convert. Images, video, audio, Word, Excel, PowerPoint, Pages, Numbers, Keynote, PDF and e-books are all handled on your Mac, with no account and nothing uploaded.",
       "Wemute Mac 版是一款免费开源的文件转换器，适用于 macOS 14 及以上、Apple 芯片的 Mac。把一堆文件拖进去，每类文件一句话，点“转换”就好。图片、视频、音频、Word、Excel、PowerPoint、Pages、Numbers、Keynote、PDF 和电子书，都在你的 Mac 上完成，不用注册，也不上传。",
     ),
-    pointsTitle: text("What sets it apart", "它的不同之处"),
+    pointsTitle: text("Why use Wemute", "为什么用 Wemute"),
     points: [
       {
-        title: text("One app for almost every file", "一个应用，几乎什么文件都能转"),
+        title: text("Mixed files in one go", "不同类型的文件可以一起转"),
         body: text(
-          "Media, documents, PDFs, e-books, fonts, archives and data files, in one window. A mixed batch is sorted by kind, and each kind runs in its own queue.",
-          "音视频、文档、PDF、电子书、字体、压缩包、数据文件，都在一个窗口里。混在一起拖进来也没关系，按类别分好，各走各的队列。",
+          "You can drop photos, video, recordings, Office and iWork files, PDFs, e-books, fonts and archives in together. Wemute groups them by kind and you choose a format for each group. It has over 100 formats and tools.",
+          "照片、视频、录音、Office 和 iWork 文档、PDF、电子书、字体、压缩包都能一次拖进来，Wemute 会按类型分组，你给每组选个格式就行。现在有一百多种格式和工具。",
         ),
       },
       {
-        title: text("Photo and scan tools on Apple's frameworks", "照片和扫描工具，用的是 Apple 自己的框架"),
+        title: text("Compress to a size you choose", "可以指定压缩后的大小"),
         body: text(
-          "Remove a background, make an ID photo, blur a portrait background, recognize Chinese and English text, flatten a phone photo of a page into a scan. These run on the Neural Engine, with nothing to download.",
-          "抠图去背景、证件照换底色、人像背景虚化、中英文文字识别、把手机拍的纸页压平成扫描件。都跑在神经网络引擎上，不用额外下载。",
+          "Say you need a file under 2 MB. Wemute compresses it losslessly if that is enough. Otherwise it compares different versions with the original and keeps the closest match. A 1-minute 1080p interview went from 19.4 MB to 9.1 MB and stayed 1080p.",
+          "比如要压到 2 MB 以内：无损压缩够用，就用无损；不够的话，会拿不同的版本和原图比较，选最接近的一个。一段 1 分钟的 1080p 访谈从 19.4 MB 压到 9.1 MB，还是 1080p。",
         ),
       },
       {
-        title: text("Ready for scripts and AI agents", "脚本和 AI 智能体也能用"),
+        title: text("Compressed files open on any device", "压缩后的文件在别的设备上也能打开"),
         body: text(
-          "The wemute command converts without the window and turns any file into Markdown a language model can read. wemute mcp lets Claude Code, Codex, Cursor and Claude Desktop use it directly.",
-          "wemute 命令行不开窗口也能转换，还能把任何文件变成大模型读得懂的 Markdown。wemute mcp 让 Claude Code、Codex、Cursor、Claude Desktop 直接调用它。",
+          "HEIC is saved as JPEG, HEVC and HDR video as H.264 MP4, and Opus as AAC, so you can send them to someone on Windows or Android.",
+          "HEIC 存成 JPEG，HEVC 和 HDR 视频存成 H.264 MP4，Opus 存成 AAC，发给用 Windows 或安卓的人也没问题。",
+        ),
+      },
+      {
+        title: text("Voice denoising", "人声降噪"),
+        body: text(
+          "In a test on 11 real noisy recordings, speech intelligibility (STOI) went from 0.812 to 0.875, the same as the model's own code. One second of audio takes about 0.2 s.",
+          "用 11 段真实的嘈杂录音测过，语音可懂度（STOI）从 0.812 提高到 0.875，和模型的官方代码一样。处理 1 秒录音约 0.2 秒。",
+        ),
+      },
+      {
+        title: text("Command line and MCP", "有命令行和 MCP"),
+        body: text(
+          "The wemute command turns PDFs, scans, spreadsheets, slides with speaker notes, and e-mails with attachments into Markdown. With wemute mcp, Claude Code, Codex, Cursor and Claude Desktop can use the same tools.",
+          "wemute 命令可以把 PDF、扫描件、表格、带备注的 PPT 和带附件的邮件转成 Markdown。装上 wemute mcp 后，Claude Code、Codex、Cursor、Claude Desktop 也能用这些工具。",
+        ),
+      },
+      {
+        title: text("Everything runs on your Mac", "所有处理都在你的 Mac 上完成"),
+        body: text(
+          "Files are never uploaded and you don't need an account. The app is free, with no watermark, and doesn't keep a list of the files you converted. The code is on GitHub.",
+          "文件不会上传，也不用注册账号。软件免费，不加水印，也不会保存你转过哪些文件。代码在 GitHub 上公开。",
         ),
       },
     ],
+    details: {
+      title: text("Small details", "一些细节"),
+      columns: [text("Situation", "情况"), text("What Wemute does", "Wemute 的处理")],
+      rows: [
+        { label: text("A ZIP made on a Chinese Windows PC", "Windows 上打的中文压缩包"), cell: text("Shows the Chinese file names correctly", "中文文件名正常显示，不会乱码") },
+        { label: text("A CSV with postcodes or ID numbers", "CSV 里有邮编、身份证号"), cell: text("Keeps leading zeros, and stores numbers of 16 digits or more as text so Excel doesn't round them", "保留开头的 0；16 位以上的号码按文本存，Excel 不会改掉后几位") },
+        { label: text("A page photographed at an angle", "斜着拍的一页纸"), cell: text("Restores the page's real proportions. An A4 test page tilted by 32° came out at 1:1.412; real A4 is 1:1.414", "按纸张真实的长宽比拉平。一张倾斜 32° 的 A4 测试页，结果是 1:1.412，真正的 A4 是 1:1.414") },
+        { label: text("A two-column scan", "双栏的扫描件"), cell: text("Reads the left column to the end, then the right", "先读完左栏，再读右栏") },
+        { label: text("A PDF with some scanned pages", "有几页是扫描的 PDF"), cell: text("Runs OCR on the scanned pages and leaves the others alone", "只对扫描的那几页做文字识别") },
+        { label: text("An HDR clip from an iPhone", "iPhone 拍的 HDR 视频"), cell: text("Maps it to standard range for H.264, so it doesn't look grey", "转 H.264 时会调到标准亮度，画面不会发灰") },
+        { label: text("A HEIC photo with a date and a place", "带日期和地点的 HEIC 照片"), cell: text("Keeps both in the JPEG", "转成 JPEG 后保留日期和地点") },
+        { label: text("A photo from 2019", "2019 年的老照片"), cell: text("Gives the converted file the same 2019 date, so sorting still works", "新文件的日期也是 2019 年，按时间排序不会乱") },
+        { label: text("Several files with the same name", "几个同名的文件"), cell: text("Numbers the new ones and never replaces a file", "新文件自动编号，不会覆盖已有的文件") },
+        { label: text("One damaged file in a batch", "一批里有一个坏文件"), cell: text("Converts the rest; you can retry the damaged one", "其他文件照常转换，坏的那个可以重试") },
+        { label: text("A burst of nearly identical shots", "连拍了一串差不多的照片"), cell: text("Copies the likely duplicates and blurry ones to a review folder with a report. The originals are not moved or deleted", "把疑似重复和模糊的照片复制到一个文件夹，并附一份报告，原片不会动") },
+        { label: text("A workbook with several sheets", "有好几张工作表的 Excel"), cell: text("Writes one CSV per sheet", "每张表存成一个 CSV") },
+        { label: text("A conversion you stop halfway", "转到一半按了停止"), cell: text("Leaves no half-finished file behind", "不会留下没转完的文件") },
+        { label: text("A model download that stalls", "下载模型时卡住"), cell: text("Moves to a mirror after 30 seconds and continues where it stopped", "30 秒没有响应就换镜像，继续下载") },
+        { label: text("An update that won't open", "更新之后打不开"), cell: text("Puts the version you had back", "自动恢复到之前的版本") },
+      ],
+    },
     steps: [
       ...STEPS_INSTALL,
       text("Drop files onto the window. Each kind of file gets one sentence, such as “Convert 3 images to WebP”.", "把文件拖进窗口。每类文件一句话，比如“把 3 张图片转成 WebP”。"),

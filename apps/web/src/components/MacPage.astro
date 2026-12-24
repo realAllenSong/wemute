@@ -88,6 +88,29 @@ const others = MAC_PAGES.filter((item) => item.slug !== page.slug);
           </ol>
         </section>
 
+        {
+          page.details && (
+            <section class="panel" aria-labelledby="details">
+              <h2 id="details">{page.details.title[locale]}</h2>
+              <div class="compare compare--details">
+                <table>
+                  <thead>
+                    <tr>{page.details.columns.map((column) => <th scope="col">{column[locale]}</th>)}</tr>
+                  </thead>
+                  <tbody>
+                    {page.details.rows.map((row) => (
+                      <tr>
+                        <th scope="row">{row.label[locale]}</th>
+                        <td>{row.cell[locale]}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )
+        }
+
         <section class="panel" aria-labelledby="compare">
           <h2 id="compare">{page.compare.title[locale]}</h2>
           <div class:list={["compare", page.compare.columns.length > 3 && "compare--wide"]} tabindex={page.compare.columns.length > 3 ? 0 : undefined} role={page.compare.columns.length > 3 ? "region" : undefined} aria-labelledby={page.compare.columns.length > 3 ? "compare" : undefined}>

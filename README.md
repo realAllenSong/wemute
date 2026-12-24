@@ -42,20 +42,60 @@ tools built on Apple's Vision framework, and a command line that turns any
 file into text a language model can read.
 
 Wemute is AGPL licensed. It is an open-source, offline alternative to
-Permute, CloudConvert, Convertio, iLovePDF and other online converters.
+Permute, CloudConvert, Convertio, iLovePDF and other online converters. See how
+it compares with [other open-source converters](https://wemute.entropinia.com/open-source-file-converter-mac)
+and with [Permute](https://wemute.entropinia.com/permute-alternative).
 
-The interface is "Ice": soft glass on a pale background, one cobalt accent,
-and light and dark modes. There are no settings to learn before your first
-conversion.
+## Why use Wemute
+
+- **Mixed files in one go.** You can drop photos, video, recordings, Office and
+  iWork files, PDFs, e-books, fonts and archives in together. Wemute groups them
+  by kind and you choose a format for each group. It has over 100 formats and tools.
+- **Compress to a size you choose.** Say you need a file under 2 MB. Wemute
+  compresses it losslessly if that is enough. Otherwise it tries different
+  quality settings and picture sizes, compares each result with the original and
+  keeps the closest match. If 2 MB can't be reached, the card shows the smallest
+  usable size in red. In PDF and PowerPoint files only the pictures are compressed.
+- **Compressed files open on any device.** HEIC is saved as JPEG, HEVC and HDR
+  video as H.264 MP4, and Opus as AAC, so you can send them to someone on
+  Windows or Android.
+- **Voice denoising.** I tested it on 11 real noisy recordings: speech
+  intelligibility (STOI) went from 0.812 to 0.875, the same as the model's own
+  code. That code sometimes left the last half second of a long file silent;
+  Wemute fixes this, and doesn't need PyTorch.
+- **Command line and MCP.** `wemute extract` turns PDFs, scans, spreadsheets,
+  slides with speaker notes, e-mails with attachments, and archives into Markdown.
+  With `wemute mcp`, Claude Code, Codex and Cursor can use the same tools.
+- **Everything runs on your Mac.** Files are never uploaded and you don't need an
+  account. The app is free, with no watermark, and doesn't keep a list of the
+  files you converted.
+
+### Small details
+
+| Situation | What Wemute does |
+|---|---|
+| A ZIP made on a Chinese Windows PC | Shows the Chinese file names correctly |
+| A CSV with postcodes or ID numbers | Keeps leading zeros, and stores numbers of 16 digits or more as text so Excel doesn't round them |
+| A page photographed at an angle | Restores the page's real proportions. An A4 test page tilted by 32° came out at 1:1.412; real A4 is 1:1.414 |
+| A two-column scan | Reads the left column to the end, then the right |
+| A PDF with some scanned pages | Runs OCR on the scanned pages and leaves the others alone |
+| An HDR clip from an iPhone | Maps it to standard range for H.264, so it doesn't look grey |
+| A HEIC photo with a date and a place | Keeps both in the JPEG |
+| A photo from 2019 | Gives the converted file the same 2019 date, so sorting still works |
+| Several files with the same name | Numbers the new ones and never replaces a file |
+| One damaged file in a batch | Converts the rest; you can retry the damaged one |
+| A burst of nearly identical shots | Copies the likely duplicates and blurry ones to a review folder with a report. The originals are not moved or deleted |
+| A workbook with several sheets | Writes one CSV per sheet |
+| A conversion you stop halfway | Leaves no half-finished file behind |
+| A model download that stalls | Moves to a mirror after 30 seconds and continues where it stopped |
+| An update that won't open | Puts the version you had back |
 
 ## What's new in v0.9
 
 - **Make smaller (v0.9.0).** Pick a size for any file (200 KB to 25 MB, or
-  your own) or "smallest with no visible loss". Wemute stays lossless when that
-  fits and otherwise makes the best-looking copy that does. What comes out opens
-  on any phone or computer: video as H.264 MP4, photos as JPEG or PNG, sound as
-  AAC or MP3, other files as ZIP. A 1-minute 1080p interview went from 19.4 MB
-  to 9.1 MB and stayed 1080p.
+  your own) or "smallest with no visible loss". A 1-minute 1080p interview went
+  from 19.4 MB to 9.1 MB and stayed 1080p. An iPhone photo went from a 1.2 MB
+  HEIC to a 941 KB JPEG.
 - **Denoise voice (v0.8.0).** Drop a speech recording and get it back without the
   background noise (ClearerVoice MossFormer2, on the CPU). It scored the same as
   ClearerVoice's own code on 11 real noisy recordings.
@@ -100,19 +140,19 @@ Every release: [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com
 
 These need no download and run on the Neural Engine:
 
-- **Remove background:** Apple's subject cut-out, with clean hair edges.
-- **ID photo:** a white, blue or red backdrop. The old backdrop between loose
-  strands of hair is removed as well.
-- **Portrait blur:** blurs the background and keeps the subject sharp.
 - **Recognize text (OCR):** Chinese and English, to text, Word or a
   searchable PDF. Scanned PDFs become searchable.
 - **Scan and flatten:** turns a phone photo of a page into a straight,
   cropped scan, in colour or black and white.
+- **ID photo:** a white, blue or red backdrop. The old backdrop between loose
+  strands of hair is removed as well.
+- **Portrait blur:** blurs the background and keeps the subject sharp.
 - **Smart crop** to 1:1, 4:5, 16:9 or 9:16 around the subject.
 - **Blur or pixelate faces.**
 - **Straighten** a tilted horizon.
 - **Read QR codes and barcodes.**
 - **Find blurry and duplicate photos** in a batch.
+- **Remove background:** Apple's subject cut-out.
 
 <p align="center"><img src="docs/images/photo-tools.jpg" width="760" alt="Original, background removed, ID photo, portrait blur, and a page scanned from a phone photo" /></p>
 
