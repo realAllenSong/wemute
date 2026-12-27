@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 import json
 import subprocess
 import sys
@@ -26,19 +27,22 @@ def test_estimate_curve_moves_smoothly_and_never_reaches_the_end() -> None:
 
 def test_heartbeat_keeps_progress_moving_during_a_silent_step() -> None:
     events: list[dict[str, object]] = []
-    reporter = Reporter(events.append)
-    reporter.interval = 0.05
+    # Every look at the clock is one beat later, however late a busy machine wakes the thread.
+    ticks = itertools.count()
+    reporter = Reporter(events.append, clock=lambda: next(ticks) * 0.05)
+    reporter.interval = 0.01
 
     with reporter.estimate(0.2, 0.8, expected=0.4):
-        time.sleep(0.5)
+        deadline = time.monotonic() + 10
+        while len(events) < 8 and time.monotonic() < deadline:
+            time.sleep(0.005)
 
     values = progress_values(events)
     assert values[0] == 0.2
     assert values[-1] == 0.8
     assert values == sorted(values)
-    assert len(values) >= 6
-    # The first beat moves 0.17 when it is on time; macOS 27 wakes threads a little later.
-    assert all(later - earlier < 0.3 for earlier, later in zip(values, values[1:]))
+    assert len(values) >= 8
+    assert all(later - earlier < 0.2 for earlier, later in zip(values, values[1:]))
 
 
 def test_progress_is_monotonic_and_stage_events_carry_labels() -> None:
