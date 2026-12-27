@@ -504,3 +504,16 @@ def test_id_photo_changes_only_the_backdrop(tmp_path: Path) -> None:
     assert np.abs(red[core] - source[core]).max(axis=-1).mean() < 2.0
     outside = mask < 0.005
     assert (np.abs(red[outside] - np.array(ID_COLORS["red"])).max(axis=-1) < 3).mean() > 0.99
+
+
+def test_vision_handlers_never_get_an_empty_python_dict() -> None:
+    """macOS 27 raises "key does not exist" for ``options={}``; older systems take both."""
+    import re
+
+    root = Path(__file__).resolve().parents[1] / "src" / "wemute"
+    calls = [
+        (path.name, match.group(1))
+        for path in root.rglob("*.py")
+        for match in re.finditer(r"initWithCGImage_options_\([^,]+,\s*([^)]+)\)", path.read_text(encoding="utf-8"))
+    ]
+    assert calls and all(options == "None" for _name, options in calls), calls

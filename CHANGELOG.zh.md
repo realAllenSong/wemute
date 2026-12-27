@@ -2,6 +2,19 @@
 
 Wemute 每个版本新增和修复的内容。下载见 [GitHub Releases](https://github.com/realAllenSong/wemute/releases)。
 
+## v0.9.8
+
+### 亮点
+
+- 修复 macOS 27 上去除背景等用到 Apple Vision 的工具报错的问题。
+- 修复部分 Word 文件读不出来的问题。
+- 最低系统要求改为 macOS 15。
+
+### 细节
+
+- 不带样式信息的 Word 文件（比如用系统自带工具导出的）可以正常读取了。
+- Wemute 自带的几个组件本来就需要 macOS 15。还在用 macOS 14 的话，请留在 0.9.7。
+
 ## v0.9.7
 
 ### 亮点

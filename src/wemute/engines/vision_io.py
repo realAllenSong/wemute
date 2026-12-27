@@ -274,7 +274,8 @@ def perform(cg_image, requests: list):  # noqa: ANN001, ANN201
     """Run Vision requests on one image; returns the handler for follow-up calls."""
     import Vision
 
-    handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg_image, {})
+    # None, not {}: macOS 27 refuses an empty Python dict here.
+    handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg_image, None)
     ok, error = handler.performRequests_error_(requests, None)
     if not ok:
         detail = error.localizedDescription() if error is not None else "unknown error"

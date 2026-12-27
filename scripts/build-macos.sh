@@ -33,8 +33,8 @@ uv run pyinstaller \
   --add-data "src/wemute/assets:wemute/assets" \
   src/wemute/__main__.py
 
-/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 14.0" dist/Wemute.app/Contents/Info.plist 2>/dev/null || \
-  /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 14.0" dist/Wemute.app/Contents/Info.plist
+/usr/libexec/PlistBuddy -c "Add :LSMinimumSystemVersion string 15.0" dist/Wemute.app/Contents/Info.plist 2>/dev/null || \
+  /usr/libexec/PlistBuddy -c "Set :LSMinimumSystemVersion 15.0" dist/Wemute.app/Contents/Info.plist
 /usr/libexec/PlistBuddy -c "Add :NSHighResolutionCapable bool true" dist/Wemute.app/Contents/Info.plist 2>/dev/null || true
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $APP_VERSION" dist/Wemute.app/Contents/Info.plist
 /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $APP_BUILD_NUMBER" dist/Wemute.app/Contents/Info.plist 2>/dev/null || \
@@ -72,7 +72,7 @@ if [[ -d "$SPARKLE_RUNTIME/Sparkle.framework" ]]; then
   cp "$SPARKLE_RUNTIME/LICENSE.txt" "$SPARKLE_RUNTIME/BUILD_INFO.txt" dist/Wemute.app/Contents/Resources/wemute/sparkle/
 fi
 # The window that moves Wemute out of the disk image (src/wemute/relocate.py).
-xcrun swiftc -O -parse-as-library -target arm64-apple-macos14.0 \
+xcrun swiftc -O -parse-as-library -target arm64-apple-macos15.0 \
   packaging/mover/Mover.swift -o dist/Wemute.app/Contents/MacOS/Mover
 strip -x dist/Wemute.app/Contents/MacOS/Mover
 codesign --force --deep --sign - dist/Wemute.app

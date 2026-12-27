@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="AGPL-3.0 License" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%2014%2B%20·%20Apple%20Silicon-brightgreen" alt="Platform: macOS 14+ on Apple Silicon" />
+  <img src="https://img.shields.io/badge/platform-macOS%2015%2B%20·%20Apple%20Silicon-brightgreen" alt="Platform: macOS 15+ on Apple Silicon" />
   <a href="https://github.com/realAllenSong/wemute/releases/latest"><img src="https://img.shields.io/github/v/release/realAllenSong/wemute?color=orange" alt="Latest release" /></a>
   <a href="https://github.com/realAllenSong/wemute/releases"><img src="https://img.shields.io/github/downloads/realAllenSong/wemute/total?color=blue" alt="Downloads" /></a>
 </p>
@@ -231,7 +231,7 @@ Integrations › AI agent skill** teaches Claude Code and Codex the commands.
 2. Open it and double-click Wemute. It installs itself and opens.
 3. Drop files on the window.
 
-Wemute needs macOS 14 or later on Apple Silicon. It is signed with a Developer
+Wemute needs macOS 15 or later on Apple Silicon. It is signed with a Developer
 ID and notarized by Apple, so it opens without warnings and updates itself.
 
 These parts are not bundled. Wemute offers them the first time a file needs

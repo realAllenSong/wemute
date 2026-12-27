@@ -401,3 +401,13 @@ def test_cli_json_stdout_stays_pure_with_chatty_libraries(tmp_path: Path) -> Non
     assert proc.returncode == 0
     lines = proc.stdout.splitlines()
     assert lines and all(json.loads(line)["type"] == "document" for line in lines)
+
+
+def test_the_app_ships_a_folder_python_docx_can_walk_through() -> None:
+    """python-docx opens ``docx/parts/../templates/…``, so the app needs ``docx/parts`` on disk."""
+    import runpy
+
+    pytest.importorskip("PyInstaller")
+    hook = Path(__file__).resolve().parents[1] / "scripts" / "pyinstaller-hooks" / "hook-docx.py"
+    targets = {target for _source, target in runpy.run_path(str(hook))["datas"]}
+    assert {"docx/parts", "docx/templates"} <= targets

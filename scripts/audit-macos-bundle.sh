@@ -19,7 +19,8 @@ for required in \
   "$APP_PATH/Contents/Resources/wemute/runtime/NOTICE.txt" \
   "$APP_PATH/Contents/Frameworks/Sparkle.framework" \
   "$APP_PATH/Contents/Resources/wemute/sparkle/LICENSE.txt" \
-  "$APP_PATH/Contents/Resources/wemute/assets/THIRD_PARTY_NOTICES.txt"; do
+  "$APP_PATH/Contents/Resources/wemute/assets/THIRD_PARTY_NOTICES.txt" \
+  "$APP_PATH/Contents/Frameworks/docx/parts/../templates/default-styles.xml"; do
   if [[ ! -e "$required" ]]; then
     echo "Release bundle is missing: $required" >&2
     exit 1

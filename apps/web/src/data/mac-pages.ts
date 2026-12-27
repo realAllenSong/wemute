@@ -50,8 +50,8 @@ export const MAC_PAGES: MacPage[] = [
     name: text("Wemute for Mac", "Mac 版"),
     h1: text("Wemute for Mac", "Wemute Mac 版"),
     answer: text(
-      "Wemute for Mac is a free, open-source file converter for macOS 14 or later on Apple silicon. Drop in any mix of files, read one sentence per kind, press Convert. Images, video, audio, Word, Excel, PowerPoint, Pages, Numbers, Keynote, PDF and e-books are all handled on your Mac, with no account and nothing uploaded.",
-      "Wemute Mac 版是一款免费开源的文件转换器，适用于 macOS 14 及以上、Apple 芯片的 Mac。把一堆文件拖进去，每类文件一句话，点“转换”就好。图片、视频、音频、Word、Excel、PowerPoint、Pages、Numbers、Keynote、PDF 和电子书，都在你的 Mac 上完成，不用注册，也不上传。",
+      "Wemute for Mac is a free, open-source file converter for macOS 15 or later on Apple silicon. Drop in any mix of files, read one sentence per kind, press Convert. Images, video, audio, Word, Excel, PowerPoint, Pages, Numbers, Keynote, PDF and e-books are all handled on your Mac, with no account and nothing uploaded.",
+      "Wemute Mac 版是一款免费开源的文件转换器，适用于 macOS 15 及以上、Apple 芯片的 Mac。把一堆文件拖进去，每类文件一句话，点“转换”就好。图片、视频、音频、Word、Excel、PowerPoint、Pages、Numbers、Keynote、PDF 和电子书，都在你的 Mac 上完成，不用注册，也不上传。",
     ),
     pointsTitle: text("Why use Wemute", "为什么用 Wemute"),
     points: [
@@ -143,7 +143,7 @@ export const MAC_PAGES: MacPage[] = [
     elseTitle: text("When this website is enough", "什么时候用网页版就够了"),
     otherChoices: [
       text("You only need a quick image, video or audio conversion: the tools on this site run in your browser with nothing to install.", "只是临时转一下图片、视频或音频：这个网站上的工具在浏览器里就能用，什么都不用装。"),
-      text("You are on Windows, Linux, an Intel Mac or a phone: the Mac app needs Apple silicon and macOS 14 or later.", "你用的是 Windows、Linux、Intel Mac 或手机：Mac 版需要 Apple 芯片和 macOS 14 及以上。"),
+      text("You are on Windows, Linux, an Intel Mac or a phone: the Mac app needs Apple silicon and macOS 15 or later.", "你用的是 Windows、Linux、Intel Mac 或手机：Mac 版需要 Apple 芯片和 macOS 15 及以上。"),
     ],
     faqs: [
       {
@@ -152,7 +152,7 @@ export const MAC_PAGES: MacPage[] = [
       },
       {
         q: text("Which Macs does it run on?", "哪些 Mac 能用？"),
-        a: text("Macs with Apple silicon (M1 or later) running macOS 14 Sonoma or later. Intel Macs are not supported.", "Apple 芯片（M1 及以后）、macOS 14 Sonoma 及以上的 Mac。不支持 Intel Mac。"),
+        a: text("Macs with Apple silicon (M1 or later) running macOS 15 Sequoia or later. Intel Macs are not supported.", "Apple 芯片（M1 及以后）、macOS 15 Sequoia 及以上的 Mac。不支持 Intel Mac。"),
       },
       {
         q: text("Are my files uploaded anywhere?", "文件会被上传吗？"),
@@ -228,7 +228,7 @@ export const MAC_PAGES: MacPage[] = [
         {
           label: text("Runs on", "运行环境"),
           cells: [
-            text("macOS 14+, Apple silicon", "macOS 14+，Apple 芯片"),
+            text("macOS 15+, Apple silicon", "macOS 15+，Apple 芯片"),
             text("Mac; version not stated", "Mac，未写明版本"),
             text("macOS 12+, Intel and Apple silicon; Windows, Linux", "macOS 12+，Intel 和 Apple 芯片；Windows、Linux"),
             text("macOS 11.3+, Apple silicon; Windows, Linux", "macOS 11.3+，Apple 芯片；Windows、Linux"),
@@ -295,8 +295,8 @@ export const MAC_PAGES: MacPage[] = [
       {
         q: text("What is the best free, open-source file converter for Mac?", "Mac 上最好的免费开源格式转换软件是哪个？"),
         a: text(
-          "It depends on the files. For video alone, HandBrake. For a mix of images, video, audio, Office documents, PDFs and e-books in one app, Wemute, which is free, open source and works offline on Apple silicon Macs with macOS 14 or later.",
-          "看你转什么。只转视频，用 HandBrake。图片、视频、音频、Office 文档、PDF、电子书都要转，用 Wemute：免费开源，离线可用，需要 Apple 芯片、macOS 14 及以上。",
+          "It depends on the files. For video alone, HandBrake. For a mix of images, video, audio, Office documents, PDFs and e-books in one app, Wemute, which is free, open source and works offline on Apple silicon Macs with macOS 15 or later.",
+          "看你转什么。只转视频，用 HandBrake。图片、视频、音频、Office 文档、PDF、电子书都要转，用 Wemute：免费开源，离线可用，需要 Apple 芯片、macOS 15 及以上。",
         ),
       },
       {
@@ -326,14 +326,14 @@ export const MAC_PAGES: MacPage[] = [
     slug: "permute-alternative",
     metaTitle: text("Free Permute Alternative for Mac — Wemute", "免费的 Permute 替代品 — Wemute Mac 版"),
     metaDescription: text(
-      "A free, open-source Permute alternative for Mac. Wemute runs on macOS 14 or later and converts documents, PDFs and e-books as well as video, audio and images.",
-      "想找免费的 Permute 替代品？Wemute 开源免费，支持 macOS 14 及以上，除了音视频和图片，还能转文档、PDF 和电子书。",
+      "A free, open-source Permute alternative for Mac. Wemute runs on macOS 15 or later and converts documents, PDFs and e-books as well as video, audio and images.",
+      "想找免费的 Permute 替代品？Wemute 开源免费，支持 macOS 15 及以上，除了音视频和图片，还能转文档、PDF 和电子书。",
     ),
     name: text("Permute alternative", "Permute 替代品"),
     h1: text("A free Permute alternative for Mac", "一个免费的 Permute 替代品"),
     answer: text(
-      "Wemute is a free, open-source alternative to Permute. Both are drag-and-drop converters that work offline. Wemute costs nothing, runs on macOS 14 or later, and also handles Word, Excel, PowerPoint, iWork, PDF and e-books. Permute 4 is a polished paid app ($14.99) that needs macOS 26.",
-      "Wemute 是 Permute 的免费开源替代品。两者都是拖进去就能转、离线可用的转换器。Wemute 不要钱，macOS 14 及以上就能用，还能处理 Word、Excel、PowerPoint、iWork、PDF 和电子书。Permute 4 是一款打磨得很好的付费应用（14.99 美元），需要 macOS 26。",
+      "Wemute is a free, open-source alternative to Permute. Both are drag-and-drop converters that work offline. Wemute costs nothing, runs on macOS 15 or later, and also handles Word, Excel, PowerPoint, iWork, PDF and e-books. Permute 4 is a polished paid app ($14.99) that needs macOS 26.",
+      "Wemute 是 Permute 的免费开源替代品。两者都是拖进去就能转、离线可用的转换器。Wemute 不要钱，macOS 15 及以上就能用，还能处理 Word、Excel、PowerPoint、iWork、PDF 和电子书。Permute 4 是一款打磨得很好的付费应用（14.99 美元），需要 macOS 26。",
     ),
     pointsTitle: text("Why people switch", "为什么换"),
     points: [
@@ -343,7 +343,7 @@ export const MAC_PAGES: MacPage[] = [
       },
       {
         title: text("Runs on the macOS you already have", "不用先升级系统"),
-        body: text("Wemute needs macOS 14 Sonoma or later. Permute 4 needs macOS 26; older systems stay on Permute 3.", "Wemute 从 macOS 14 Sonoma 起就能用。Permute 4 需要 macOS 26，旧系统只能用 Permute 3。"),
+        body: text("Wemute needs macOS 15 Sequoia or later. Permute 4 needs macOS 26; older systems stay on Permute 3.", "Wemute 从 macOS 15 Sequoia 起就能用。Permute 4 需要 macOS 26，旧系统只能用 Permute 3。"),
       },
       {
         title: text("Documents in the same window", "文档也在同一个窗口里转"),
@@ -361,7 +361,7 @@ export const MAC_PAGES: MacPage[] = [
       rows: [
         { label: text("Price", "价格"), cells: [text("Free", "免费"), text("$14.99, one-time", "14.99 美元，一次买断")] },
         { label: text("Source code", "源代码"), cells: [text("Open (AGPL-3.0)", "开源（AGPL-3.0）"), text("Closed", "闭源")] },
-        { label: text("System", "系统"), cells: [text("macOS 14 or later, Apple silicon", "macOS 14 及以上，Apple 芯片"), text("macOS 26 or later, Apple silicon", "macOS 26 及以上，Apple 芯片")] },
+        { label: text("System", "系统"), cells: [text("macOS 15 or later, Apple silicon", "macOS 15 及以上，Apple 芯片"), text("macOS 26 or later, Apple silicon", "macOS 26 及以上，Apple 芯片")] },
         { label: text("Video, audio, images", "视频、音频、图片"), cells: [text("Yes", "支持"), text("Yes", "支持")] },
         { label: text("Office, iWork, PDF, e-books", "Office、iWork、PDF、电子书"), cells: [text("Yes", "支持"), text("PDF; the others are not listed", "支持 PDF，其余未列出")] },
         { label: text("OCR, background removal", "文字识别、抠图"), cells: [text("Yes, on Apple Vision", "支持，基于 Apple Vision"), text("—", "—")] },
@@ -381,7 +381,7 @@ export const MAC_PAGES: MacPage[] = [
       },
       {
         q: text("Can I use it on an older Mac?", "旧一点的 Mac 能用吗？"),
-        a: text("Any Mac with Apple silicon on macOS 14 Sonoma or later. Intel Macs are not supported; Permute 3 still runs on them.", "只要是 Apple 芯片、macOS 14 Sonoma 及以上就行。不支持 Intel Mac，Intel Mac 上仍可以用 Permute 3。"),
+        a: text("Any Mac with Apple silicon on macOS 15 Sequoia or later. Intel Macs are not supported; Permute 3 still runs on them.", "只要是 Apple 芯片、macOS 15 Sequoia 及以上就行。不支持 Intel Mac，Intel Mac 上仍可以用 Permute 3。"),
       },
       {
         q: text("Does Wemute use the hardware video encoder?", "Wemute 用硬件编码吗？"),
@@ -430,7 +430,7 @@ export const MAC_PAGES: MacPage[] = [
       title: text("wemute extract, MarkItDown and Docling", "wemute extract、MarkItDown 和 Docling"),
       columns: [text("wemute extract", "wemute extract"), text("MarkItDown", "MarkItDown"), text("Docling", "Docling")],
       rows: [
-        { label: text("Runs on", "运行平台"), cells: [text("macOS 14+, Apple silicon", "macOS 14+，Apple 芯片"), text("Any system with Python", "装了 Python 的任何系统"), text("Any system with Python", "装了 Python 的任何系统")] },
+        { label: text("Runs on", "运行平台"), cells: [text("macOS 15+, Apple silicon", "macOS 15+，Apple 芯片"), text("Any system with Python", "装了 Python 的任何系统"), text("Any system with Python", "装了 Python 的任何系统")] },
         { label: text("Install", "安装方式"), cells: [text("Mac app, then the CLI", "Mac 应用，再装命令行"), text("pip", "pip"), text("pip", "pip")] },
         { label: text("Scanned PDFs", "扫描版 PDF"), cells: [text("Local OCR (Apple Vision)", "本机文字识别（Apple Vision）"), text("Needs a plugin and a vision LLM, or Azure", "需要插件加视觉大模型，或 Azure"), text("Local OCR", "本机文字识别")] },
         { label: text("Recordings", "录音"), cells: [text("Transcript with speaker labels (via ThunderTalk)", "区分说话人的文字稿（借助 ThunderTalk）"), text("Transcript", "文字稿"), text("Transcript", "文字稿")] },

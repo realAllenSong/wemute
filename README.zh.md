@@ -16,7 +16,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue.svg" alt="AGPL-3.0 许可证" /></a>
-  <img src="https://img.shields.io/badge/platform-macOS%2014%2B%20·%20Apple%20Silicon-brightgreen" alt="平台：macOS 14+，Apple 芯片" />
+  <img src="https://img.shields.io/badge/platform-macOS%2015%2B%20·%20Apple%20Silicon-brightgreen" alt="平台：macOS 15+，Apple 芯片" />
   <a href="https://github.com/realAllenSong/wemute/releases/latest"><img src="https://img.shields.io/github/v/release/realAllenSong/wemute?color=orange" alt="最新版本" /></a>
   <a href="https://github.com/realAllenSong/wemute/releases"><img src="https://img.shields.io/github/downloads/realAllenSong/wemute/total?color=blue" alt="下载量" /></a>
 </p>
@@ -174,7 +174,7 @@ wemute actions                                       # 列出所有工具的 id
 2. 打开 DMG，双击 Wemute，它会自己装好并打开。
 3. 把文件拖进窗口。
 
-需要 macOS 14 或更高版本，Apple 芯片。Wemute 使用 Developer ID 签名、经过 Apple 公证，打开时不会有警告，之后会自动更新。
+需要 macOS 15 或更高版本，Apple 芯片。Wemute 使用 Developer ID 签名、经过 Apple 公证，打开时不会有警告，之后会自动更新。
 
 下面这些不随 app 打包，文件第一次需要时才提示下载：
 

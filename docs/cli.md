@@ -214,7 +214,7 @@ a folder of your choice.
 
 ## Requirements
 
-- macOS 14 or later on Apple Silicon.
+- macOS 15 or later on Apple Silicon.
 - Recordings need ThunderTalk with its command line (ThunderTalk CLI version 2
   for `--speakers` and the most-accurate-model choice).
 - Pages, Numbers, Keynote and old Office files need the LibreOffice component.

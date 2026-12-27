@@ -2,6 +2,21 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## v0.9.8
+
+### Highlights
+
+- Fixed on macOS 27: Remove Background and the other tools that use Apple Vision
+  stopped with an error.
+- Fixed: some Word files could not be read.
+- Wemute now needs macOS 15 or later.
+
+### Details
+
+- Word files without styles of their own, such as those saved by TextEdit's
+  tools, open again.
+- Several parts Wemute ships already needed macOS 15. On macOS 14, stay on 0.9.7.
+
 ## v0.9.7
 
 ### Highlights

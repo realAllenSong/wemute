@@ -6,7 +6,7 @@ export const MAC_RELEASES_URL = "https://github.com/realAllenSong/wemute/release
 export const MAC_APP_LINES = [
   "## Wemute for Mac (desktop app and command line)",
   "",
-  "Wemute is also a free, open-source (AGPL-3.0) Mac app for macOS 14+ on Apple Silicon, signed and notarized by Apple: https://github.com/realAllenSong/wemute (direct download: https://github.com/realAllenSong/wemute/releases/latest/download/Wemute.dmg). Everything runs on the Mac; nothing is uploaded.",
+  "Wemute is also a free, open-source (AGPL-3.0) Mac app for macOS 15+ on Apple Silicon, signed and notarized by Apple: https://github.com/realAllenSong/wemute (direct download: https://github.com/realAllenSong/wemute/releases/latest/download/Wemute.dmg). Everything runs on the Mac; nothing is uploaded.",
   "",
   "- Converts images (HEIC, RAW, JPG, PNG, WebP, AVIF), video (MOV, MP4, MKV, WebM), audio, Word, Excel, PowerPoint, Pages, Numbers, Keynote, PDF (to Word, images, text, searchable PDF), e-books (EPUB, MOBI, AZW3), archives, fonts and data files.",
   "- Make smaller: any file to a size you pick (200 KB to 25 MB, or your own), or as small as it goes with no visible loss. Lossless first, then the version measured closest to the original. The result opens on any device (JPEG, PNG, H.264 MP4, AAC). A 1-minute 1080p interview went from 19.4 MB to 9.1 MB at 1080p. When a size can't be reached, it says so.",

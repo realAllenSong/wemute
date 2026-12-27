@@ -37,7 +37,8 @@ def foreground_mask(image: Image.Image) -> np.ndarray | None:
         Quartz.kCGRenderingIntentDefault,
     )
     request = Vision.VNGenerateForegroundInstanceMaskRequest.alloc().init()
-    handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg_image, {})
+    # None, not {}: macOS 27 refuses an empty Python dict here.
+    handler = Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(cg_image, None)
     ok, error = handler.performRequests_error_([request], None)
     if not ok:
         raise RuntimeError(f"Apple Vision could not analyse the image: {error}")

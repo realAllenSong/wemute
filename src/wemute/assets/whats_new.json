@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.9.8",
+    "en": [
+      "Fixed on macOS 27: Remove Background and the other tools that use Apple Vision stopped with an error.",
+      "Fixed: some Word files could not be read.",
+      "Wemute now needs macOS 15 or later."
+    ],
+    "zh": [
+      "修复 macOS 27 上去除背景等用到 Apple Vision 的工具报错的问题。",
+      "修复部分 Word 文件读不出来的问题。",
+      "最低系统要求改为 macOS 15。"
+    ]
+  },
+  {
     "version": "0.9.7",
     "en": [
       "Double-click Wemute in the downloaded disk image: it installs itself and opens."
