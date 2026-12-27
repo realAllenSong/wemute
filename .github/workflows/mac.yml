@@ -1,19 +1,15 @@
-name: Every macOS
+name: Text recognition probe
 on: {push: {branches: [mac-os-check]}}
 permissions: {contents: read}
 jobs:
   check:
-    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-26, xcode-27]}}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: |
-          set -o pipefail; mkdir -p out
-          python3 -m venv ~/v && . ~/v/bin/activate && pip -q install pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-Vision imageio-ffmpeg
-          python3 -u check.py 2>&1 | tee out/run.log
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: {name: "${{ matrix.os }}", path: out, retention-days: 5}
+          python3 -m venv ~/v && . ~/v/bin/activate && pip -q install pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-Vision
+          python3 make.py; python3 -u ocr.py scan.png || true; swiftc ocr.swift -o ocr && ./ocr scan.png || true
