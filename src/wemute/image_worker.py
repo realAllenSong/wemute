@@ -154,6 +154,25 @@ def _save_to_target_size(
     shutil.copyfile(smallest, output)
 
 
+def _for_screens(image: Image.Image, target: str) -> Image.Image:
+    """Print colours (CMYK, Lab) become sRGB through the picture's own profile, and 16-bit greys become 8-bit ones
+    unless the format can hold them: most formats refuse the first, and Pillow turns the second plain white."""
+    if image.mode in {"CMYK", "LAB", "YCbCr"}:
+        from wemute.engines.compress.image import _to_rgb
+
+        return _to_rgb(image)
+    if image.mode == "F" or (image.mode.startswith("I") and target not in {"PNG", "TIFF"}):
+        low, high = image.getextrema()
+        if image.mode == "F":  # no fixed range: use the picture's own
+            scale, offset = 255 / ((high - low) or 1), -low * 255 / ((high - low) or 1)
+        else:
+            scale, offset = (1 / 257 if high > 255 else 1), 0
+        grey = image.convert("F").point(lambda value: value * scale + offset).convert("L")
+        grey.info = dict(image.info)
+        return grey
+    return image
+
+
 def convert_image(
     source: Path,
     output: Path,
@@ -172,6 +191,7 @@ def convert_image(
         opened.seek(0)
         image = ImageOps.exif_transpose(opened)
         image.load()
+        image = _for_screens(image, target)
         scale_percent = max(1, min(100, int(options.get("scale_percent", 100))))
         max_edge_value = options.get("max_edge")
         max_edge = int(max_edge_value) if max_edge_value else None

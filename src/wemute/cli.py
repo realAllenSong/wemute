@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import subprocess
 import sys
 import time
@@ -210,7 +211,20 @@ def _convert(arguments: argparse.Namespace, language: str) -> int:
         controller.shutdown()
         app.quit()
 
+    # Ctrl-C and `kill`: an exception raised inside a Qt slot is only printed, and nothing would ever end the loop.
+    def stop(number: int, _frame) -> None:  # noqa: ANN001
+        state["stop"] = number
+
+    for number in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(number, stop)
+
     def poll() -> None:
+        if state.get("stop"):
+            _emit(type="result", ok=False, error="已停止" if zh else "Stopped", code="stopped")
+            state["code"] = 128 + state["stop"]
+            controller.shutdown()  # ends the converters and removes the unfinished file
+            app.quit()
+            return
         if time.monotonic() - started > arguments.timeout:
             finish()
             return
