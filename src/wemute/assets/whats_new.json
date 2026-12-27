@@ -4,11 +4,13 @@
     "en": [
       "Fixed on macOS 27: Remove Background and the other tools that use Apple Vision stopped with an error.",
       "Fixed: some Word files could not be read.",
+      "Fixed: on a new Mac, the parts for turning documents into PDF and for e-books could not be downloaded, because their old addresses had been taken down.",
       "Wemute now needs macOS 15 or later."
     ],
     "zh": [
       "修复 macOS 27 上去除背景等用到 Apple Vision 的工具报错的问题。",
       "修复部分 Word 文件读不出来的问题。",
+      "修复在新电脑上装不了文档转 PDF 和电子书组件的问题。原来的下载地址已经失效，换成了官方的存档地址。",
       "最低系统要求改为 macOS 15。"
     ]
   },
