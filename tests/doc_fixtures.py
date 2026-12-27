@@ -11,7 +11,12 @@ import zipfile
 from pathlib import Path
 
 TRUETYPE_FONT = Path("/System/Library/Fonts/Supplemental/Andale Mono.ttf")
-CFF_FONT = Path("/System/Library/Fonts/Supplemental/NotoSansCanadianAboriginal-Regular.otf")
+# macOS 27 no longer has the Noto font on disk; STIX is there on some systems and not on others.
+_SUPPLEMENTAL = Path("/System/Library/Fonts/Supplemental")
+CFF_FONT = next(
+    (font for font in (_SUPPLEMENTAL / "NotoSansCanadianAboriginal-Regular.otf", *sorted(_SUPPLEMENTAL.glob("*.otf"))) if font.exists()),
+    None,
+)
 
 
 def make_docx(path: Path, paragraphs: int = 3) -> Path:
@@ -239,7 +244,12 @@ def make_svg(path: Path) -> Path:
 
 def copy_font(path: Path, cff: bool = False) -> Path:
     # System fonts carry restricted file flags; copy only the bytes.
-    shutil.copyfile(CFF_FONT if cff else TRUETYPE_FONT, path)
+    source = CFF_FONT if cff else TRUETYPE_FONT
+    if source is None:
+        import pytest
+
+        pytest.skip("this macOS has no OpenType (CFF) font to test with")
+    shutil.copyfile(source, path)
     return path
 
 
