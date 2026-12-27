@@ -3,13 +3,13 @@ on: {push: {branches: [mac-os-check]}}
 permissions: {contents: read}
 jobs:
   tests:
-    strategy: {fail-fast: false, matrix: {os: [xcode-27]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27]
+        what: [docx, epub]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
       - run: uv sync --frozen --python 3.12
-      - run: ls /System/Library/Fonts/Supplemental/*.otf | head; uv run pytest -q -rs tests/test_file_engines.py -k font
-      - if: always()
-        run: for i in 1 2 3 4 5 6 7 8; do uv run pytest -q tests/test_ai_progress.py -k heartbeat | tail -1; done
+      - run: uv run python components_try.py ${{ matrix.what }}
+      - run: uv run pytest -q tests/test_ai_progress.py tests/test_components.py

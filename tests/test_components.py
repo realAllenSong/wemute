@@ -119,6 +119,9 @@ def test_bundled_catalog_is_pinned_and_filtered_by_platform() -> None:
     for item in manifests:
         assert item.download_url.startswith("https://")
         assert len(item.sha256) == 64 and item.size_bytes > 1_000_000
+        # These two places drop a version as soon as newer ones are out, and new installs then fail.
+        assert "/libreoffice/stable/" not in item.download_url
+        assert "github.com/kovidgoyal/calibre/" not in item.download_url
     if platform_tag() == "macos-arm64":
         assert {item.id for item in manifests} == {"libreoffice", "calibre", "pandoc"}
 

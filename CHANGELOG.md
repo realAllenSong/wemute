@@ -9,6 +9,8 @@ What each Wemute release added and fixed. Downloads are on [GitHub Releases](htt
 - Fixed on macOS 27: Remove Background and the other tools that use Apple Vision
   stopped with an error.
 - Fixed: some Word files could not be read.
+- Fixed: on a new Mac, the parts for turning documents into PDF and for e-books
+  could not be downloaded, because their old addresses had been taken down.
 - Wemute now needs macOS 15 or later.
 
 ### Details
