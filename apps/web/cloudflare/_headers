@@ -1,0 +1,13 @@
+# Same as "headers" in vercel.json, plus what Vercel adds on its own (HSTS,
+# CORS). stage.sh adds a charset rule for each .txt file, since Cloudflare
+# leaves it off.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=63072000
+  Access-Control-Allow-Origin: *
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

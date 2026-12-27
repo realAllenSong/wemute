@@ -1,0 +1,15 @@
+# Release gate for this app: `rosetta ship check` before tagging, `rosetta ship verify` after.
+# The Rosetta skill ship-app explains each field.
+version_file: pyproject.toml
+open_source: true
+checks:            # every command must exit 0; the release needs N/N
+  - uv run pytest -q
+artifact: dist/releases/Wemute-*-macos-arm64.zip   # built app/dmg/zip, audited by release-hardening's release_check.py
+updater: src/wemute/updater.py
+mirror_feed: https://dl.entropinia.com/wemute/latest.json
+brew_cask: ''
+site_urls:
+  - https://wemute.entropinia.com
+llms_txt: ''
+allow_paths: []    # globs of tracked files allowed to contain /Users/<you>/ paths
+waive: {}          # id: "why, who decided, date" — only with the user's decision

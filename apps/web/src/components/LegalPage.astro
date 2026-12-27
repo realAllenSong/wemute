@@ -1,0 +1,63 @@
+---
+import Base from "../layouts/Base.astro";
+import { localePath, type Locale } from "../data/locale";
+import { CONTACT_EMAIL, CONTACT_URL, UPDATED, type LegalPage as Page } from "../data/site";
+import { ui } from "../data/ui";
+import { breadcrumbs, graph, organization } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  page: Page;
+}
+
+const { locale, page } = Astro.props;
+const strings = ui(locale);
+const site = Astro.site!;
+const jsonLd = graph(
+  organization(site),
+  breadcrumbs(site, [
+    { name: strings.breadcrumbHome, path: localePath(locale) },
+    { name: page.title[locale], path: localePath(locale, page.slug) },
+  ]),
+);
+const updated = new Date(UPDATED).toLocaleDateString(locale === "zh" ? "zh-CN" : "en-US", {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  timeZone: "UTC",
+});
+const contactLabel = locale === "zh" ? "在 GitHub 上联系我们（Issues）" : "Contact us on GitHub (Issues)";
+---
+
+<Base locale={locale} slug={page.slug} title={page.metaTitle[locale]} description={page.metaDescription[locale]} jsonLd={jsonLd}>
+  <main class="wrap wrap--prose">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href={localePath(locale)}>{strings.breadcrumbHome}</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{page.title[locale]}</span>
+    </nav>
+    <article class="prose">
+      <h1>{page.title[locale]}</h1>
+      <p class="prose__meta">{`${strings.updated} `}<time datetime={UPDATED}>{updated}</time></p>
+      <p class="prose__intro">{page.intro[locale]}</p>
+      {
+        page.sections.map((section) => (
+          <section>
+            <h2>{section.heading[locale]}</h2>
+            <p>{section.body[locale]}</p>
+            {section.heading.en === "Contact" &&
+              (CONTACT_EMAIL ? (
+                <p>
+                  <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+                </p>
+              ) : (
+                <p>
+                  <a href={CONTACT_URL} rel="noopener">{contactLabel}</a>
+                </p>
+              ))}
+          </section>
+        ))
+      }
+    </article>
+  </main>
+</Base>

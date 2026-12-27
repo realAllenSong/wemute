@@ -1,0 +1,127 @@
+---
+import "../styles/global.css";
+import Sidebar from "../components/Sidebar.astro";
+import Footer from "../components/Footer.astro";
+import SiteActions from "../components/SiteActions.astro";
+import Consent from "../components/Consent.astro";
+import { HTML_LANG, OG_LOCALE, type Locale } from "../data/locale";
+import { GA_ID, INDEXABLE, VERCEL_ANALYTICS, absolute, alternates } from "../lib/site";
+
+interface Props {
+  locale: Locale;
+  /** Slug without locale prefix; "" for the home page. */
+  slug: string;
+  title: string;
+  description: string;
+  jsonLd?: string;
+  noindex?: boolean;
+}
+
+const { locale, slug, title, description, jsonLd, noindex = false } = Astro.props;
+const site = Astro.site!;
+const canonical = absolute(site, Astro.url.pathname.replace(/\/$/, "") || "/");
+const robots = INDEXABLE && !noindex ? "index, follow, max-image-preview:large, max-snippet:-1" : "noindex, nofollow";
+const ogImage = absolute(site, "/og.png");
+// Search Console and Bing Webmaster ownership checks (HTML-tag method).
+const googleVerification = (import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION as string | undefined)?.trim();
+const bingVerification = (import.meta.env.PUBLIC_BING_SITE_VERIFICATION as string | undefined)?.trim();
+---
+
+<!doctype html>
+<html lang={HTML_LANG[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <link rel="canonical" href={canonical} />
+    {!noindex && alternates(site, slug).map((alt) => <link rel="alternate" hreflang={alt.hreflang} href={alt.href} />)}
+    <meta name="theme-color" content="#F2F5FB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0D1220" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    {/* ICO and PNG only: Google Search does not show SVG favicons. */}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    {bingVerification && <meta name="msvalidate.01" content={bingVerification} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Wemute" />
+    <meta property="og:locale" content={OG_LOCALE[locale]} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {jsonLd && <script type="application/ld+json" set:html={jsonLd} />}
+
+    {VERCEL_ANALYTICS && <script is:inline defer src="/_vercel/insights/script.js" />}
+  </head>
+  <body>
+    <a class="skip-link" href="#converter">{locale === "zh" ? "跳到转换器" : "Skip to the converter"}</a>
+    <div class="app">
+      <Sidebar locale={locale} slug={slug} />
+      <div class="app-main">
+        <div class="actionbar"><SiteActions locale={locale} /></div>
+        <slot />
+        <Footer locale={locale} slug={slug} />
+      </div>
+    </div>
+    {GA_ID && <Consent locale={locale} gaId={GA_ID} />}
+  </body>
+</html>
+
+<script>
+  // Download links: mainland China (by time zone) gets ModelScope's in-China CDN first,
+  // everyone else R2 (dl.entropinia.com). A source counts only if its latest.json answers
+  // within 5 s and lists Wemute.dmg with a sha256 on that same host; otherwise the next
+  // one, and the GitHub link in the HTML stays as the last resort.
+  (() => {
+    let tz = "";
+    try {
+      tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    } catch {}
+    const inChina = /^(Asia\/(Shanghai|Chongqing|Chungking|Harbin|Urumqi|Kashgar)|PRC)$/.test(tz);
+    const r2 = { json: "https://dl.entropinia.com/wemute/latest.json", host: "https://dl.entropinia.com/wemute/" };
+    const ms = {
+      json: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/latest.json",
+      host: "https://modelscope.cn/models/oulasong/Wemute-Releases/resolve/master/",
+    };
+    const order = inChina ? [ms, r2] : [r2];
+
+    const dmgUrl = async (src: { json: string; host: string }): Promise<string | null> => {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), 5000);
+      try {
+        const r = await fetch(src.json, { cache: "no-store", signal: ctl.signal });
+        const j = r.ok ? await r.json() : null;
+        const a = j && j.assets && j.assets["Wemute.dmg"];
+        const url = a && a.sha256 ? a.url : null;
+        return typeof url === "string" && url.indexOf(src.host) === 0 ? url : null;
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    (async () => {
+      for (const src of order) {
+        const url = await dmgUrl(src);
+        if (!url) continue;
+        document.querySelectorAll<HTMLAnchorElement>("a[data-dl]").forEach((a) => { a.href = url; });
+        return;
+      }
+    })();
+  })();
+</script>
