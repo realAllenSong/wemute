@@ -1,5 +1,18 @@
 [
   {
+    "version": "0.9.9",
+    "en": [
+      "Fixed: scans saved as 16-bit grey came out almost white when converted to JPEG, WebP, AVIF, GIF or BMP.",
+      "Fixed: photos in print colours (CMYK) could not be converted to PNG.",
+      "Security updates for the parts that read images and connect to the internet."
+    ],
+    "zh": [
+      "修复 16 位灰度的扫描图转成 JPEG、WebP、AVIF、GIF、BMP 后几乎全白的问题。",
+      "修复印刷色（CMYK）的照片转不了 PNG 的问题。",
+      "更新了读取图片和联网用到的组件，补上已知的安全漏洞。"
+    ]
+  },
+  {
     "version": "0.9.8",
     "en": [
       "Fixed on macOS 27: Remove Background and the other tools that use Apple Vision stopped with an error.",
