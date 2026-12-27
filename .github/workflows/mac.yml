@@ -12,7 +12,7 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           set -o pipefail; mkdir -p out
-          python3 -m venv ~/v && . ~/v/bin/activate && pip -q install pyobjc-framework-Cocoa pyobjc-framework-Quartz
+          python3 -m venv ~/v && . ~/v/bin/activate && pip -q install pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-Vision imageio-ffmpeg
           python3 -u check.py 2>&1 | tee out/run.log
       - if: always()
         uses: actions/upload-artifact@v4

@@ -45,8 +45,9 @@ def screens():
 
 def inputs():
     """made-up files"""
-    ff = lambda *a: run(FF + "ffmpeg", "-y", "-v", "error", *a)
-    say(ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30", "-f", "lavfi", "-i", "sine=440", "-t", "4", "-pix_fmt", "yuv420p", "-c:v", "h264_videotoolbox", "-b:v", "3M", "-c:a", "aac", f"{IN}/clip.mov"))
+    import imageio_ffmpeg
+    ff = lambda *a: run(imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-v", "error", *a)
+    say(ff("-f", "lavfi", "-i", "testsrc2=s=1280x720:r=30", "-f", "lavfi", "-i", "sine=440", "-t", "4", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", f"{IN}/clip.mov"))
     say(ff("-f", "lavfi", "-i", "sine=330:r=44100", "-t", "6", f"{IN}/tone.wav")); say(ff("-f", "lavfi", "-i", "testsrc2=s=1200x800", "-frames:v", "1", f"{IN}/picture.png"))
     open("page.html", "w").write("<meta charset=utf-8><h1>Quarterly report 2026</h1><p>Revenue grew by 12 percent. 收入增长了百分之十二。</p>")
     say(run("textutil", "-convert", "docx", "page.html", "-output", f"{IN}/report.docx")); open(f"{IN}/table.csv", "w").write("name,amount\n咖啡,12.5\nTea,8\n")
@@ -60,6 +61,16 @@ def inputs():
     AppKit.NSColor.colorWithRed_green_blue_alpha_(.45, .2, .15, 1).set(); AppKit.NSBezierPath.bezierPathWithOvalInRect_(((270, 560), (260, 320))).fill(); AppKit.NSBezierPath.bezierPathWithRoundedRect_xRadius_yRadius_(((160, 0), (480, 580)), 160, 160).fill(); im.unlockFocus()
     AppKit.NSBitmapImageRep.imageRepWithData_(im.TIFFRepresentation()).representationUsingType_properties_(AppKit.NSBitmapImageFileTypePNG, {}).writeToFile_atomically_(f"{IN}/person.png", True)
     say(sorted(os.listdir(IN)))
+
+
+def vision():
+    """the two Vision calls on their own, with the whole error"""
+    import traceback, Quartz, Vision, objc, Foundation
+    url = Foundation.NSURL.fileURLWithPath_(f"{IN}/scan.png"); image = Quartz.CGImageSourceCreateImageAtIndex(Quartz.CGImageSourceCreateWithURL(url, None), 0, None); say("pyobjc", objc.__version__)
+    for name, options in (("RecognizeText", {}), ("RecognizeText", None), ("GenerateForegroundInstanceMask", {}), ("GenerateForegroundInstanceMask", None)):
+        try:
+            request = getattr(Vision, f"VN{name}Request").alloc().init(); say("  ", name, options, Vision.VNImageRequestHandler.alloc().initWithCGImage_options_(image, options).performRequests_error_([request], None))
+        except Exception: say("  ", name, options, traceback.format_exc()[-700:])
 
 
 def conversions():
@@ -81,4 +92,4 @@ def ai():
         for f in convert(what, name, action, timeout=420): run("cp", "-r", f, OUT)
 
 
-steps(person, screens, inputs, conversions, ai); finish("wemute")
+steps(person, screens, inputs, vision, conversions, ai); finish("wemute")
