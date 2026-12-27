@@ -3,8 +3,7 @@ on: {push: {branches: [mac-os-check]}}
 permissions: {contents: read}
 jobs:
   tests:
-    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27]
-        what: [docx, epub]}}
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27], what: [docx, epub]}}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
