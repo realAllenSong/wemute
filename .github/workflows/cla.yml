@@ -35,4 +35,5 @@ jobs:
       - run: python3 .github/cla.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          CLA_STATUS: CLA    # the name the rule on main waits for
           CLA_FILE: signatures/version1/cla.json
