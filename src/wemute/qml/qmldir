@@ -1,0 +1,19 @@
+singleton Theme 1.0 Theme.qml
+Glows 1.0 Glows.qml
+Pill 1.0 Pill.qml
+PillMenu 1.0 PillMenu.qml
+IceButton 1.0 IceButton.qml
+FileCard 1.0 FileCard.qml
+Sheet 1.0 Sheet.qml
+SettingsWindow 1.0 SettingsWindow.qml
+ShortcutsSheet 1.0 ShortcutsSheet.qml
+ToolbarButton 1.0 ToolbarButton.qml
+CommandPalette 1.0 CommandPalette.qml
+ImageOptionsSheet 1.0 ImageOptionsSheet.qml
+WButton 1.0 WButton.qml
+Tag 1.0 Tag.qml
+Toggle 1.0 Toggle.qml
+Segmented 1.0 Segmented.qml
+EraseEditor 1.0 EraseEditor.qml
+CompressSizeSheet 1.0 CompressSizeSheet.qml
+WhatsNewSheet 1.0 WhatsNewSheet.qml

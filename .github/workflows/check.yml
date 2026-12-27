@@ -1,0 +1,14 @@
+name: Every macOS
+on: {push: {branches: [mac-os-check]}}
+permissions: {contents: read}
+jobs:
+  tests:
+    strategy: {fail-fast: false, matrix: {os: [macos-15, macos-26, xcode-27]}}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --frozen --python 3.12
+      - run: uv run python cutout.py
+      - run: uv run pytest -q --junitxml=tests.xml; python3 -c "import xml.etree.ElementTree as E; r=E.parse('tests.xml').getroot(); s=r if r.tag=='testsuite' else r[0]; print('RESULT', {k:s.get(k) for k in ('tests','failures','errors','skipped')}); [print('FAILED', c.get('name'), (c[0].get('message') or '')[:300]) for c in s if any(x.tag in ('failure','error') for x in c)]"

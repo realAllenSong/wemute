@@ -1,0 +1,66 @@
+[
+  {
+    "version": "0.9.8",
+    "en": [
+      "Fixed on macOS 27: Remove Background and the other tools that use Apple Vision stopped with an error.",
+      "Fixed: some Word files could not be read.",
+      "Wemute now needs macOS 15 or later."
+    ],
+    "zh": [
+      "修复 macOS 27 上去除背景等用到 Apple Vision 的工具报错的问题。",
+      "修复部分 Word 文件读不出来的问题。",
+      "最低系统要求改为 macOS 15。"
+    ]
+  },
+  {
+    "version": "0.9.7",
+    "en": [
+      "Double-click Wemute in the downloaded disk image: it installs itself and opens."
+    ],
+    "zh": [
+      "打开下载的安装包，双击 Wemute，它会自己装好并打开。"
+    ]
+  },
+  {
+    "version": "0.9.6",
+    "en": [
+      "The welcome guide lets you try the three steps yourself: drag the photos in, pick a format, press Convert.",
+      "Fixed: clicking in the welcome guide opened a file picker."
+    ],
+    "zh": [
+      "欢迎引导里的三步可以亲手试：把照片拖进去，选格式，点“开始转换”。",
+      "修复：在欢迎引导里点击，会弹出选择文件的窗口。"
+    ]
+  },
+  {
+    "version": "0.9.5",
+    "en": [
+      "New here? The first launch now asks for your language, shows how Wemute works in three steps, and lets you set your photo format and save folder.",
+      "Been here a while? Help ▸ Welcome Guide opens it any time."
+    ],
+    "zh": [
+      "第一次打开时，先选语言，再用三步看懂怎么用，顺手设好照片格式和保存位置。",
+      "已经在用的，随时可以从 帮助 ▸ 欢迎引导 打开它。"
+    ]
+  },
+  {
+    "version": "0.9.4",
+    "en": [
+      "Every launch starts with an empty list. Files from last time no longer come back."
+    ],
+    "zh": [
+      "每次打开 Wemute 都是空的，不再留着上次的文件。"
+    ]
+  },
+  {
+    "version": "0.9.3",
+    "en": [
+      "Updates download quietly in the background. Click Restart to Update at the top right, or they install when you quit.",
+      "After an update, Wemute tells you once what's new. Settings ▸ General ▸ What's New shows it again."
+    ],
+    "zh": [
+      "更新在后台悄悄下好；点右上角「重启以更新」，或者退出时自动装上。",
+      "更新之后，Wemute 会告诉你一次这次有什么新变化。想再看，在 设置 ▸ 通用 ▸ 新功能 里打开。"
+    ]
+  }
+]

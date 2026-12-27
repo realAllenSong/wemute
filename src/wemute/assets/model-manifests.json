@@ -1,0 +1,127 @@
+{
+  "models": [
+    {
+      "id": "birefnet",
+      "name": "Background Removal · High Quality",
+      "version": "general-lite-232",
+      "capability": "remove-background",
+      "filename": "BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
+      "download_url": "https://github.com/danielgatis/rembg/releases/download/v0.0.0/BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx",
+      "sha256": "5600024376f572a557870a5eb0afb1e5961636bef4e1e22132025467d0f03333",
+      "size_bytes": 224005088,
+      "license": "MIT",
+      "license_url": "https://github.com/ZhengPeng7/BiRefNet/blob/main/LICENSE",
+      "backend": "onnxruntime-birefnet",
+      "platforms": [
+        "macos-arm64",
+        "windows-x64",
+        "linux-x64"
+      ],
+      "minimum_memory_gb": 16,
+      "description": "A larger local model for fine hair, translucent edges, and difficult subjects. Nothing is uploaded."
+    },
+    {
+      "id": "realesrgan-photo",
+      "name": "Image Upscale · Photo & Illustration",
+      "version": "0.2.5.0-macos",
+      "capability": "upscale",
+      "filename": "realesrgan-ncnn-vulkan-20220424-macos.zip",
+      "download_url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-macos.zip",
+      "sha256": "e0ad05580abfeb25f8d8fb55aaf7bedf552c375b5b4d9bd3c8d59764d2cc333a",
+      "size_bytes": 51817124,
+      "license": "BSD-3-Clause",
+      "license_url": "https://github.com/xinntao/Real-ESRGAN/blob/master/LICENSE",
+      "backend": "realesrgan-ncnn-vulkan",
+      "platforms": [
+        "macos-arm64"
+      ],
+      "minimum_memory_gb": 8,
+      "description": "Local 2× and 4× enhancement tuned for photos or illustrations.",
+      "archive_format": "zip",
+      "runtime_executable": "realesrgan-ncnn-vulkan",
+      "runtime_members": [
+        "realesrgan-ncnn-vulkan",
+        "models/realesrgan-x4plus.bin",
+        "models/realesrgan-x4plus.param",
+        "models/realesrgan-x4plus-anime.bin",
+        "models/realesrgan-x4plus-anime.param"
+      ],
+      "mirrors": [
+        "https://github.com/realAllenSong/wemute-models/releases/download/model-packages-v1/realesrgan-ncnn-vulkan-20220424-macos.zip"
+      ]
+    },
+    {
+      "id": "lama",
+      "name": "Object & Mark Erase",
+      "version": "2025jan",
+      "capability": "erase-object",
+      "filename": "inpainting_lama_2025jan.onnx",
+      "download_url": "https://github.com/realAllenSong/wemute-models/releases/download/model-packages-v1/inpainting_lama_2025jan.onnx",
+      "sha256": "7df918ac3921d3daf0aae1d219776cf0dc4e4935f035af81841b40adcf74fdf2",
+      "size_bytes": 92591623,
+      "license": "Apache-2.0",
+      "license_url": "https://huggingface.co/opencv/inpainting_lama/blob/main/LICENSE",
+      "backend": "onnxruntime-lama",
+      "platforms": [
+        "macos-arm64",
+        "windows-x64",
+        "linux-x64"
+      ],
+      "minimum_memory_gb": 8,
+      "description": "A local brush-based tool for removing objects or marks you have the right to edit.",
+      "mirrors": [
+        "https://huggingface.co/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx",
+        "https://hf-mirror.com/opencv/inpainting_lama/resolve/main/inpainting_lama_2025jan.onnx"
+      ]
+    },
+    {
+      "id": "mlx-audio-separator",
+      "name": "Vocal & Instrumental Separation",
+      "version": "htdemucs-mlx-1.4.6",
+      "capability": "separate-vocals",
+      "filename": "wemute-htdemucs-mlx-1.4.6.zip",
+      "download_url": "https://github.com/realAllenSong/wemute-models/releases/download/model-packages-v1/wemute-htdemucs-mlx-1.4.6.zip",
+      "sha256": "1dbd31e52283d3a81dca54406ef6ffe4545031aff05cf0a0636e0565c57684df",
+      "size_bytes": 98171668,
+      "license": "MIT",
+      "license_url": "https://github.com/facebookresearch/demucs/blob/main/LICENSE",
+      "backend": "mlx-htdemucs",
+      "platforms": [
+        "macos-arm64"
+      ],
+      "minimum_memory_gb": 16,
+      "description": "Apple Silicon-optimized local separation into Vocals and Instrumental WAV files.",
+      "archive_format": "zip",
+      "runtime_members": [
+        "htdemucs.safetensors",
+        "htdemucs_config.json",
+        "demucs-license.txt",
+        "NOTICE.txt"
+      ]
+    },
+    {
+      "id": "mossformer2-se-48k",
+      "name": "Voice Denoise",
+      "version": "2024-11-onnx-dyn1",
+      "capability": "denoise-voice",
+      "filename": "mossformer2_se_48k.onnx",
+      "download_url": "https://github.com/realAllenSong/wemute-models/releases/download/model-packages-v1/mossformer2_se_48k.onnx",
+      "mirrors": [
+        "https://huggingface.co/Oulasong/MossFormer2_SE_48K-ONNX/resolve/a8a871f4c2f447efd5723134a0d878b1da9f9e95/mossformer2_se_48k.onnx",
+        "https://hf-mirror.com/Oulasong/MossFormer2_SE_48K-ONNX/resolve/a8a871f4c2f447efd5723134a0d878b1da9f9e95/mossformer2_se_48k.onnx"
+      ],
+      "sha256": "e4d75c70c06e1f51685355465182460c0dfdcb42abccd13085ea4dc2897930bd",
+      "size_bytes": 276918638,
+      "license": "Apache-2.0",
+      "license_url": "https://github.com/modelscope/ClearerVoice-Studio/blob/main/LICENSE",
+      "backend": "onnxruntime-mossformer2-se",
+      "platforms": [
+        "macos-arm64",
+        "windows-x64",
+        "linux-x64"
+      ],
+      "minimum_memory_gb": 8,
+      "description": "Removes background noise from speech recordings and keeps the voice clear (ClearerVoice MossFormer2, 48 kHz). Nothing is uploaded."
+    }
+  ]
+}
