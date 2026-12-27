@@ -2,6 +2,20 @@
 
 What each Wemute release added and fixed. Downloads are on [GitHub Releases](https://github.com/realAllenSong/wemute/releases).
 
+## Unreleased
+
+- Fixed: photos in print colours (CMYK) could not be converted to PNG.
+- Fixed: 16-bit grey pictures, common for scans, came out almost white as JPEG,
+  WebP, AVIF, GIF or BMP.
+- Fixed: a conversion started from the command line kept running after Ctrl-C.
+  It now stops at once, and leaves no unfinished file.
+- Updated the image library (Pillow 13), certificates and the website's packages
+  to versions without the known security holes. Every conversion in the stability
+  run looks the same as in 0.9.8, apart from the two fixes above.
+- New release check: the built app converts 21 files four at a time, again and
+  again, with a conversion broken off in each round, and must not hang, slow down,
+  leave anything behind or change a result.
+
 ## v0.9.8
 
 ### Highlights
