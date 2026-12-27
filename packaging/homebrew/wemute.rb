@@ -1,6 +1,6 @@
 cask "wemute" do
-  version "0.9.7"
-  sha256 "6fc632b9daa658a81e98944f963cf27cd658479c69d16d892031d32fa21d3038"
+  version "0.9.8"
+  sha256 "214be591cb1a85ca0818a434b7c017bc323e620b1b8d88d0bc79f1f7974aded2"
 
   url "https://github.com/realAllenSong/wemute/releases/download/v#{version}/Wemute-#{version}-macos-arm64.zip"
   name "Wemute"
